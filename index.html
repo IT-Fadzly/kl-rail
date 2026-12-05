@@ -111,6 +111,13 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
 .cnt{font-size:13px;font-weight:600;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:0 7px}
 .vtop{padding-top:8px}
+.top{display:flex;justify-content:flex-end;margin:-6px 0 8px}
+#lang{font:inherit;font-size:16px;font-weight:600;min-height:44px;padding:8px 36px 8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+#lang:focus-visible{outline:3px solid #1964b7;outline-offset:2px}
+:lang(zh-Hans),:lang(yue-Hant),:lang(ta){--cjk:1}
+html:lang(zh-Hans) h1,html:lang(yue-Hant) h1,html:lang(ta) h1{letter-spacing:0}
+html:lang(ta) h1{font-size:clamp(26px,3.4vw,40px);line-height:1.25}
+html:lang(ta) h2{line-height:1.3}
 @media(max-width:400px){.tabs a{padding:0 10px}}
 .ixf{max-width:420px;margin:6px 0 10px}
 .lf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
@@ -150,15 +157,16 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <body>
 <div class="rib" id="rib" aria-hidden="true"></div>
 <section class="band"><div class="wrap">
-<h1>KL &amp; Selangor rail route finder</h1>
-<p class="lede">LRT, MRT, Monorail, KTM Komuter and ERL airport trains. Pick two stations to compare the fastest route, the one with fewest changes, and the cheapest fare.</p>
-<nav class="tabs" aria-label="Sections"><a href="#planner" data-v="planner">Routes</a><a href="#interchanges" data-v="interchanges">Interchanges <span class="cnt" id="ixcnt"></span></a><a href="#lines" data-v="lines">Lines</a></nav>
+<div class="top"><select id="lang" aria-label="Language / Bahasa / 语言 / மொழி"></select></div>
+<h1 data-t="title">KL &amp; Selangor rail route finder</h1>
+<p class="lede" data-t="lede">LRT, MRT, Monorail, KTM Komuter and ERL airport trains. Pick two stations to compare the fastest route, the one with fewest changes, and the cheapest fare.</p>
+<nav class="tabs" aria-label="Sections"><a href="#planner" data-v="planner"><span data-t="tab_routes">Routes</span></a><a href="#interchanges" data-v="interchanges"><span data-t="tab_ix">Interchanges</span> <span class="cnt" id="ixcnt"></span></a><a href="#lines" data-v="lines"><span data-t="tab_lines">Lines</span></a></nav>
 <div class="grid" data-view="planner">
 <div>
 <form class="panel" id="frm" autocomplete="off">
-<div class="row fld"><div><label for="from">From</label><input type="text" id="from" list="stl" placeholder="Type a station"></div><button type="button" class="swap" id="swap" aria-label="Swap from and to">⇅</button></div>
-<div class="row"><label for="to">To</label><input type="text" id="to" list="stl" placeholder="Type a station"></div>
-<label class="chk"><input type="checkbox" id="my50"> I have a My50 pass (Rapid KL rail free)</label>
+<div class="row fld"><div><label for="from" data-t="from">From</label><input type="text" id="from" list="stl" placeholder="Type a station" data-tp="ph_station"></div><button type="button" class="swap" id="swap" aria-label="Swap from and to" data-ta="swap">⇅</button></div>
+<div class="row"><label for="to" data-t="to">To</label><input type="text" id="to" list="stl" placeholder="Type a station" data-tp="ph_station"></div>
+<label class="chk"><input type="checkbox" id="my50"> <span data-t="my50">I have a My50 pass (Rapid KL rail free)</span></label>
 <div class="msg" id="msg" role="status"></div>
 <div class="pre" id="pre"></div>
 </form>
@@ -170,55 +178,55 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </div></section>
 
 <section class="band vtop" data-view="interchanges" hidden><div class="wrap">
-<h2>Interchanges: where lines meet</h2>
-<p class="lede">A <span class="pd">paid link</span> lets you change without tapping out, so one Rapid KL fare covers the whole trip. A <span class="np">walk outside</span> means tapping out, walking, and starting a new fare.</p>
-<div class="ixf"><label for="ixq">Find a station</label><input type="text" id="ixq" placeholder="e.g. KL Sentral" autocomplete="off"></div>
+<h2 data-t="ix_h">Interchanges: where lines meet</h2>
+<p class="lede" data-th="ix_lede">A <span class="pd">paid link</span> lets you change without tapping out, so one Rapid KL fare covers the whole trip. A <span class="np">walk outside</span> means tapping out, walking, and starting a new fare.</p>
+<div class="ixf"><label for="ixq" data-t="ix_find">Find a station</label><input type="text" id="ixq" placeholder="e.g. KL Sentral" data-tp="ix_ph" autocomplete="off"></div>
 <div class="lf" id="ixl" role="group" aria-label="Show interchanges on a line"></div>
 <p class="sm" id="ixn" role="status"></p>
-<div class="scroll"><table class="stack" id="ix"><thead><tr><th>Station</th><th>Lines</th><th>Connects to</th><th>Connection</th><th class="n">Walk</th></tr></thead><tbody></tbody></table></div>
+<div class="scroll"><table class="stack" id="ix"><thead><tr><th data-t="th_station">Station</th><th data-t="th_lines">Lines</th><th data-t="th_connects">Connects to</th><th data-t="th_conn">Connection</th><th class="n" data-t="th_walk">Walk</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 
 <section class="band vtop" data-view="lines" hidden><div class="wrap">
-<h2>Lines and stations</h2>
-<p class="lede">Bold stations are interchanges. Tap any station to use it: the first tap fills From, the next fills To.</p>
+<h2 data-t="lines_h">Lines and stations</h2>
+<p class="lede" data-t="lines_lede">Bold stations are interchanges. Tap any station to use it: the first tap fills From, the next fills To.</p>
 <div class="lines" id="lines"></div>
 </div></section>
 
 <section class="band" style="background:var(--panel)" data-view="planner"><div class="wrap">
-<h2>How fares and times are worked out</h2>
+<h2 data-t="fares_h">How fares and times are worked out</h2>
 <div class="notes">
-<p><strong>Rapid KL (LRT, MRT, Monorail)</strong> is charged by distance, about RM0.90 + RM0.12 per km, minimum RM1.00, capped near RM6.40, for cashless Touch 'n Go or bank card. Changing through a paid link keeps it one fare.</p>
-<p><strong>KTM Komuter</strong> is a separate fare, about RM0.80 + RM0.12 per km. Every move between KTM and Rapid KL means tapping out and paying again.</p>
-<p><strong>ERL</strong>: KLIA Ekspres and KLIA Transit cost about RM55 from KL Sentral to either airport terminal. From Putrajaya Sentral it is far less (about RM9.40), which is why the cheapest airport route often takes the MRT Putrajaya line south first.</p>
-<p><strong>My50</strong> is a RM50, 30-day unlimited pass for Rapid KL trains and buses (Malaysians). It does not cover KTM or ERL.</p>
-<p><strong>Times</strong> include riding, walking between platforms, and an average wait of half the usual gap between trains (LRT about 4 to 5 min, MRT 5 to 6, Monorail 6, KTM about 20, KLIA Transit 30). Peak hours are quicker, late nights slower.</p>
-<p><strong>Not covered</strong>: BRT Sunway, the LRT Shah Alam line, feeder buses. All fares and times are estimates for planning: check the Rapid KL, KTMB or KLIA Ekspres fare tables before you rely on an exact figure.</p>
+<p data-th="n1"><strong>Rapid KL (LRT, MRT, Monorail)</strong> is charged by distance, about RM0.90 + RM0.12 per km, minimum RM1.00, capped near RM6.40, for cashless Touch 'n Go or bank card. Changing through a paid link keeps it one fare.</p>
+<p data-th="n2"><strong>KTM Komuter</strong> is a separate fare, about RM0.80 + RM0.12 per km. Every move between KTM and Rapid KL means tapping out and paying again.</p>
+<p data-th="n3"><strong>ERL</strong>: KLIA Ekspres and KLIA Transit cost about RM55 from KL Sentral to either airport terminal. From Putrajaya Sentral it is far less (about RM9.40), which is why the cheapest airport route often takes the MRT Putrajaya line south first.</p>
+<p data-th="n4"><strong>My50</strong> is a RM50, 30-day unlimited pass for Rapid KL trains and buses (Malaysians). It does not cover KTM or ERL.</p>
+<p data-th="n5"><strong>Times</strong> include riding, walking between platforms, and an average wait of half the usual gap between trains (LRT about 4 to 5 min, MRT 5 to 6, Monorail 6, KTM about 20, KLIA Transit 30). Peak hours are quicker, late nights slower.</p>
+<p data-th="n6"><strong>Not covered</strong>: BRT Sunway, the LRT Shah Alam line, feeder buses. All fares and times are estimates for planning: check the Rapid KL, KTMB or KLIA Ekspres fare tables before you rely on an exact figure.</p>
 </div>
 </div></section>
 <section class="band" id="tipband" data-view="planner" hidden><div class="wrap tip">
-<div><h2>Enjoying KL Rail?</h2><p>This app is free to use. If it saved you time or money, a tip of any amount keeps the routes and fares updated every week.</p></div>
+<div><h2 data-t="tip_h">Enjoying KL Rail?</h2><p data-t="tip_p">This app is free to use. If it saved you time or money, a tip of any amount keeps the routes and fares updated every week.</p></div>
 <form class="tipf" id="tipf" novalidate>
-<div class="amts" role="radiogroup" aria-label="Tip amount">
+<div class="amts" role="radiogroup" aria-label="Tip amount" data-ta="tip_aria">
 <button type="button" class="amt" data-v="1" aria-pressed="false">RM 1</button>
 <button type="button" class="amt" data-v="5" aria-pressed="true">RM 5</button>
 <button type="button" class="amt" data-v="10" aria-pressed="false">RM 10</button>
-<label class="own" for="tipown"><span>RM</span><input type="text" id="tipown" inputmode="decimal" placeholder="Other" aria-label="Other amount in RM"></label>
+<label class="own" for="tipown"><span>RM</span><input type="text" id="tipown" inputmode="decimal" placeholder="Other" data-tp="tip_other" aria-label="Other amount in RM"></label>
 </div>
 <div class="msg" id="tipmsg" role="status"></div>
 <div class="qr" id="qrbox" hidden>
 <img id="qrimg" alt="DuitNow QR for tips, scan with Touch 'n Go eWallet or any Malaysian banking app" width="220" height="220">
 <div class="qrt">
 <div class="qra" id="qramt">RM 5.00</div>
-<p><strong>Scan with Touch 'n Go eWallet</strong> or any banking app that reads DuitNow QR, then enter the amount above.</p>
-<ol class="sm"><li>On this phone: press and hold the QR and save the image.</li><li>In Touch 'n Go eWallet, tap Scan, then pick the saved image from your photos.</li><li>Enter the amount and pay.</li></ol>
-<a class="sm" id="qrsave" download="kl-rail-tip-qr.png">Save QR image</a>
+<p data-th="qr_scan"><strong>Scan with Touch 'n Go eWallet</strong> or any banking app that reads DuitNow QR, then enter the amount above.</p>
+<ol class="sm"><li data-t="qr1">On this phone: press and hold the QR and save the image.</li><li data-t="qr2">In Touch 'n Go eWallet, tap Scan, then pick the saved image from your photos.</li><li data-t="qr3">Enter the amount and pay.</li></ol>
+<a class="sm" id="qrsave" download="kl-rail-tip-qr.png" data-t="qr_save">Save QR image</a>
 </div>
 </div>
 <a class="pay" id="pay" href="#" rel="noopener" hidden>Tip RM 5.00</a>
 <p class="sm" id="tipnote" hidden></p>
 </form>
 </div></section>
-<footer class="band foot"><div class="wrap">Station lists follow the Klang Valley Integrated Transit Map. Fare and time figures are modelled estimates, not official prices. Routes and fares last checked against official sources: <strong id="chk"></strong>.</div></footer>
+<footer class="band foot"><div class="wrap"><span data-t="foot">Station lists follow the Klang Valley Integrated Transit Map. Fare and time figures are modelled estimates, not official prices. Routes and fares last checked against official sources:</span> <strong id="chk"></strong></div></footer>
 
 <script>
 {
@@ -231,6 +239,150 @@ const PAY_QR='tip-qr.png';
 const TIP_MIN=1,TIP_MAX=500;
 // Updated by the weekly data check (YYYY-MM-DD).
 const DATA_CHECKED='2026-12-05';
+const I18N={
+en:{_n:'English',_html:'en',_loc:'en-MY',lang:'Language',
+title:'KL & Selangor rail route finder',lede:'LRT, MRT, Monorail, KTM Komuter and ERL airport trains. Pick two stations to compare the fastest route, the one with fewest changes, and the cheapest fare.',
+tab_routes:'Routes',tab_ix:'Interchanges',tab_lines:'Lines',from:'From',to:'To',ph_station:'Type a station',swap:'Swap from and to',my50:'I have a My50 pass (Rapid KL rail free)',
+ix_h:'Interchanges: where lines meet',ix_lede:'A <span class="pd">paid link</span> lets you change without tapping out, so one Rapid KL fare covers the whole trip. A <span class="np">walk outside</span> means tapping out, walking, and starting a new fare.',
+ix_find:'Find a station',ix_ph:'e.g. KL Sentral',th_station:'Station',th_lines:'Lines',th_connects:'Connects to',th_conn:'Connection',th_walk:'Walk',
+lines_h:'Lines and stations',lines_lede:'Bold stations are interchanges. Tap any station to use it: the first tap fills From, the next fills To.',
+fares_h:'How fares and times are worked out',
+n1:"<strong>Rapid KL (LRT, MRT, Monorail)</strong> is charged by distance, about RM0.90 + RM0.12 per km, minimum RM1.00, capped near RM6.40, for cashless Touch 'n Go or bank card. Changing through a paid link keeps it one fare.",
+n2:'<strong>KTM Komuter</strong> is a separate fare, about RM0.80 + RM0.12 per km. Every move between KTM and Rapid KL means tapping out and paying again.',
+n3:'<strong>ERL</strong>: KLIA Ekspres and KLIA Transit cost about RM55 from KL Sentral to either airport terminal. From Putrajaya Sentral it is far less (about RM9.40), which is why the cheapest airport route often takes the MRT Putrajaya line south first.',
+n4:'<strong>My50</strong> is a RM50, 30-day unlimited pass for Rapid KL trains and buses (Malaysians). It does not cover KTM or ERL.',
+n5:'<strong>Times</strong> include riding, walking between platforms, and an average wait of half the usual gap between trains (LRT about 4 to 5 min, MRT 5 to 6, Monorail 6, KTM about 20, KLIA Transit 30). Peak hours are quicker, late nights slower.',
+n6:'<strong>Not covered</strong>: BRT Sunway, the LRT Shah Alam line, feeder buses. All fares and times are estimates for planning: check the Rapid KL, KTMB or KLIA Ekspres fare tables before you rely on an exact figure.',
+tip_h:'Enjoying KL Rail?',tip_p:'This app is free to use. If it saved you time or money, a tip of any amount keeps the routes and fares updated every week.',tip_other:'Other',tip_aria:'Tip amount',
+qr_scan:"<strong>Scan with Touch 'n Go eWallet</strong> or any banking app that reads DuitNow QR, then enter the amount above.",
+qr1:'On this phone: press and hold the QR and save the image.',qr2:"In Touch 'n Go eWallet, tap Scan, then pick the saved image from your photos.",qr3:'Enter the amount and pay.',qr_save:'Save QR image',
+foot:'Station lists follow the Klang Valley Integrated Transit Map. Fare and time figures are modelled estimates, not official prices. Routes and fares last checked against official sources:',
+msg_pick:'Pick a station name from the list.',msg_choose:'Choose where you start and where you are going.',msg_same:'From and To are the same station.',msg_none:'No rail route found.',
+fast:'Fastest',few:'Fewest changes',cheap:'Cheapest',alt:'Alternative',x0:'No changes',x1:'1 change',xn:'{n} changes',
+sum:'{r} min riding, ~{w} min waiting, {k} min walking',stops:'{n} stops',same_plat:'Change trains on the same platform',
+change_at:'Change at <strong>{s}</strong>, {w} min walk',walk_from:'Walk {w} min from <strong>{a}</strong> to <strong>{b}</strong>',paid_no:'paid link, no new fare',tap_new:'tap out, new fare',
+towards:'{line} towards {t} · every ~{h} min',between:'{n} stops in between · {m} min ride',between1:'1 stop in between · {m} min ride',ride:'{m} min ride',getoff:'Get off',arrive:'Arrive',
+fare_h:'Fare breakdown',th_ticket:'Ticket',th_journey:'Journey',th_dist:'Distance',th_fare:'Fare',total:'Total, estimated',
+same_station:'Same station',paid_link:'Paid link',walk_out:'Walk outside',min:'{n} min',
+ix_all:'All lines',ix_count:'{n} connections',ix_of:'{n} of {t} connections',ix_on:' on {l}',ix_none:'No interchanges match.',
+line_meta:'{n} stations · {a} to {b} · every ~{h} min',
+tip_btn:'Tip RM {a}',tip_or:'Or pay RM {a} online',tip_plain:'Tip',tip_note:'Enter RM {a} on the payment page.',tip_bad:'Enter an amount like 3 or 2.50.',tip_min:'The smallest tip is RM {n}.',tip_max:'The largest tip is RM {n}.',
+hm_m:'{m} min',hm_hm:'{h} h {m} min'},
+ms:{_n:'Bahasa Melayu',_html:'ms',_loc:'ms-MY',lang:'Bahasa',
+title:'Pencari laluan rel KL & Selangor',lede:'LRT, MRT, Monorel, KTM Komuter dan kereta api lapangan terbang ERL. Pilih dua stesen untuk membandingkan laluan terpantas, laluan dengan pertukaran paling sedikit, dan tambang termurah.',
+tab_routes:'Perjalanan',tab_ix:'Pertukaran',tab_lines:'Laluan',from:'Dari',to:'Ke',ph_station:'Taip nama stesen',swap:'Tukar Dari dan Ke',my50:'Saya ada pas My50 (rel Rapid KL percuma)',
+ix_h:'Stesen pertukaran: tempat laluan bertemu',ix_lede:'<span class="pd">Pautan berbayar</span> membolehkan anda bertukar tanpa tap keluar, jadi satu tambang Rapid KL meliputi seluruh perjalanan. <span class="np">Jalan di luar</span> bermaksud tap keluar, berjalan, dan mula tambang baharu.',
+ix_find:'Cari stesen',ix_ph:'cth. KL Sentral',th_station:'Stesen',th_lines:'Laluan',th_connects:'Bersambung ke',th_conn:'Sambungan',th_walk:'Jalan kaki',
+lines_h:'Laluan dan stesen',lines_lede:'Stesen bertulisan tebal ialah stesen pertukaran. Ketik mana-mana stesen untuk menggunakannya: ketikan pertama mengisi Dari, seterusnya mengisi Ke.',
+fares_h:'Cara tambang dan masa dikira',
+n1:"<strong>Rapid KL (LRT, MRT, Monorel)</strong> dikenakan mengikut jarak, kira-kira RM0.90 + RM0.12 sekilometer, minimum RM1.00, maksimum sekitar RM6.40, untuk Touch 'n Go atau kad bank tanpa tunai. Bertukar melalui pautan berbayar mengekalkannya sebagai satu tambang.",
+n2:'<strong>KTM Komuter</strong> ialah tambang berasingan, kira-kira RM0.80 + RM0.12 sekilometer. Setiap pertukaran antara KTM dan Rapid KL bermaksud tap keluar dan bayar semula.',
+n3:'<strong>ERL</strong>: KLIA Ekspres dan KLIA Transit berharga kira-kira RM55 dari KL Sentral ke mana-mana terminal lapangan terbang. Dari Putrajaya Sentral jauh lebih murah (kira-kira RM9.40), sebab itu laluan termurah ke lapangan terbang selalunya menaiki MRT laluan Putrajaya ke selatan dahulu.',
+n4:'<strong>My50</strong> ialah pas tanpa had 30 hari berharga RM50 untuk tren dan bas Rapid KL (warganegara Malaysia). Ia tidak meliputi KTM atau ERL.',
+n5:'<strong>Masa</strong> termasuk perjalanan, berjalan antara platform, dan purata menunggu separuh daripada sela biasa antara tren (LRT kira-kira 4 hingga 5 min, MRT 5 hingga 6, Monorel 6, KTM kira-kira 20, KLIA Transit 30). Waktu puncak lebih cepat, lewat malam lebih perlahan.',
+n6:'<strong>Tidak diliputi</strong>: BRT Sunway, LRT laluan Shah Alam, bas perantara. Semua tambang dan masa ialah anggaran untuk perancangan: semak jadual tambang Rapid KL, KTMB atau KLIA Ekspres sebelum bergantung pada angka tepat.',
+tip_h:'Suka KL Rail?',tip_p:'Aplikasi ini percuma. Jika ia menjimatkan masa atau wang anda, tip sebarang jumlah membantu laluan dan tambang dikemas kini setiap minggu.',tip_other:'Lain',tip_aria:'Jumlah tip',
+qr_scan:"<strong>Imbas dengan Touch 'n Go eWallet</strong> atau mana-mana aplikasi bank yang membaca DuitNow QR, kemudian masukkan jumlah di atas.",
+qr1:'Di telefon ini: tekan lama QR dan simpan imej.',qr2:"Dalam Touch 'n Go eWallet, ketik Scan, kemudian pilih imej yang disimpan daripada galeri.",qr3:'Masukkan jumlah dan bayar.',qr_save:'Simpan imej QR',
+foot:'Senarai stesen mengikut Peta Transit Bersepadu Lembah Klang. Angka tambang dan masa ialah anggaran model, bukan harga rasmi. Laluan dan tambang terakhir disemak dengan sumber rasmi:',
+msg_pick:'Pilih nama stesen daripada senarai.',msg_choose:'Pilih tempat anda bermula dan destinasi anda.',msg_same:'Dari dan Ke ialah stesen yang sama.',msg_none:'Tiada laluan rel ditemui.',
+fast:'Terpantas',few:'Paling sedikit pertukaran',cheap:'Termurah',alt:'Alternatif',x0:'Tiada pertukaran',x1:'1 pertukaran',xn:'{n} pertukaran',
+sum:'{r} min dalam tren, ~{w} min menunggu, {k} min berjalan',stops:'{n} hentian',same_plat:'Tukar tren di platform yang sama',
+change_at:'Tukar di <strong>{s}</strong>, jalan kaki {w} min',walk_from:'Jalan kaki {w} min dari <strong>{a}</strong> ke <strong>{b}</strong>',paid_no:'pautan berbayar, tiada tambang baharu',tap_new:'tap keluar, tambang baharu',
+towards:'{line} arah {t} · setiap ~{h} min',between:'{n} hentian di antara · {m} min perjalanan',between1:'1 hentian di antara · {m} min perjalanan',ride:'{m} min perjalanan',getoff:'Turun',arrive:'Tiba',
+fare_h:'Pecahan tambang',th_ticket:'Tiket',th_journey:'Perjalanan',th_dist:'Jarak',th_fare:'Tambang',total:'Jumlah, anggaran',
+same_station:'Stesen sama',paid_link:'Pautan berbayar',walk_out:'Jalan di luar',min:'{n} min',
+ix_all:'Semua laluan',ix_count:'{n} sambungan',ix_of:'{n} daripada {t} sambungan',ix_on:' di {l}',ix_none:'Tiada stesen pertukaran sepadan.',
+line_meta:'{n} stesen · {a} ke {b} · setiap ~{h} min',
+tip_btn:'Tip RM {a}',tip_or:'Atau bayar RM {a} dalam talian',tip_plain:'Tip',tip_note:'Masukkan RM {a} di halaman pembayaran.',tip_bad:'Masukkan jumlah seperti 3 atau 2.50.',tip_min:'Tip terkecil ialah RM {n}.',tip_max:'Tip terbesar ialah RM {n}.',
+hm_m:'{m} min',hm_hm:'{h} j {m} min'},
+zh:{_n:'中文（华语）',_html:'zh-Hans',_loc:'zh-CN',lang:'语言',
+title:'吉隆坡与雪兰莪铁路路线查询',lede:'轻快铁、捷运、单轨火车、KTM 电动火车及 ERL 机场快铁。选择两个车站，比较最快路线、转车最少的路线和最便宜的车资。',
+tab_routes:'路线',tab_ix:'转乘站',tab_lines:'线路',from:'出发',to:'目的地',ph_station:'输入车站名称',swap:'互换出发与目的地',my50:'我有 My50 月票（Rapid KL 铁路免费）',
+ix_h:'转乘站：线路交汇处',ix_lede:'<span class="pd">付费区连通</span>让你无需拍卡出站即可转车，全程只收一次 Rapid KL 车资。<span class="np">站外步行</span>则需拍卡出站、步行，再重新计算车资。',
+ix_find:'查找车站',ix_ph:'例如 KL Sentral',th_station:'车站',th_lines:'线路',th_connects:'连接到',th_conn:'连接方式',th_walk:'步行',
+lines_h:'线路与车站',lines_lede:'粗体车站为转乘站。点选任何车站即可使用：第一次点选填入出发站，下一次填入目的地。',
+fares_h:'车资与时间如何计算',
+n1:"<strong>Rapid KL（轻快铁、捷运、单轨火车）</strong>按距离收费，约 RM0.90 + 每公里 RM0.12，最低 RM1.00，最高约 RM6.40，适用于 Touch 'n Go 或银行卡无现金付款。经付费区连通转车仍算一次车资。",
+n2:'<strong>KTM 电动火车</strong>另外收费，约 RM0.80 + 每公里 RM0.12。每次在 KTM 与 Rapid KL 之间转乘，都需拍卡出站并重新付费。',
+n3:'<strong>ERL</strong>：从 KL Sentral 乘搭 KLIA Ekspres 或 KLIA Transit 到任一机场航站楼约 RM55。从 Putrajaya Sentral 出发则便宜得多（约 RM9.40），因此最便宜的机场路线通常先乘捷运布城线南下。',
+n4:'<strong>My50</strong> 是 RM50、30 天无限次乘搭 Rapid KL 火车和巴士的月票（限马来西亚公民），不包括 KTM 和 ERL。',
+n5:'<strong>时间</strong>包括乘车、在月台之间步行，以及平均等候时间（约为班次间隔的一半：轻快铁约 4 至 5 分钟，捷运 5 至 6，单轨火车 6，KTM 约 20，KLIA Transit 30）。繁忙时段较快，深夜较慢。',
+n6:'<strong>未包括</strong>：BRT Sunway、轻快铁沙阿南线、接驳巴士。所有车资和时间仅为规划用的估算，请以 Rapid KL、KTMB 或 KLIA Ekspres 官方车资表为准。',
+tip_h:'喜欢 KL Rail 吗？',tip_p:'本应用免费使用。如果它为你节省了时间或金钱，任何金额的打赏都能支持每周更新路线和车资。',tip_other:'其他',tip_aria:'打赏金额',
+qr_scan:"<strong>使用 Touch 'n Go eWallet 扫描</strong>，或任何支持 DuitNow QR 的银行应用，然后输入上方金额。",
+qr1:'在本手机上：长按二维码并保存图片。',qr2:"在 Touch 'n Go eWallet 点击 Scan，然后从相册选择已保存的图片。",qr3:'输入金额并付款。',qr_save:'保存二维码图片',
+foot:'车站列表依据巴生谷综合交通地图。车资与时间为模型估算，并非官方价格。路线与车资最后核对日期：',
+msg_pick:'请从列表中选择车站名称。',msg_choose:'请选择出发站和目的地。',msg_same:'出发站和目的地相同。',msg_none:'找不到铁路路线。',
+fast:'最快',few:'转车最少',cheap:'最便宜',alt:'其他选择',x0:'无需转车',x1:'转车 1 次',xn:'转车 {n} 次',
+sum:'乘车 {r} 分钟，等候约 {w} 分钟，步行 {k} 分钟',stops:'{n} 个站',same_plat:'在同一月台转车',
+change_at:'在 <strong>{s}</strong> 转车，步行 {w} 分钟',walk_from:'从 <strong>{a}</strong> 步行 {w} 分钟到 <strong>{b}</strong>',paid_no:'付费区连通，无需另付车资',tap_new:'拍卡出站，重新付费',
+towards:'{line}，往 {t} 方向 · 约每 {h} 分钟一班',between:'中途 {n} 个站 · 乘车 {m} 分钟',between1:'中途 1 个站 · 乘车 {m} 分钟',ride:'乘车 {m} 分钟',getoff:'下车',arrive:'到达',
+fare_h:'车资明细',th_ticket:'车票',th_journey:'行程',th_dist:'距离',th_fare:'车资',total:'合计（估算）',
+same_station:'同一车站',paid_link:'付费区连通',walk_out:'站外步行',min:'{n} 分钟',
+ix_all:'全部线路',ix_count:'{n} 个连接',ix_of:'{t} 个中的 {n} 个连接',ix_on:'（{l}）',ix_none:'没有符合的转乘站。',
+line_meta:'{n} 个站 · {a} 至 {b} · 约每 {h} 分钟一班',
+tip_btn:'打赏 RM {a}',tip_or:'或在线支付 RM {a}',tip_plain:'打赏',tip_note:'请在付款页面输入 RM {a}。',tip_bad:'请输入金额，例如 3 或 2.50。',tip_min:'最低打赏 RM {n}。',tip_max:'最高打赏 RM {n}。',
+hm_m:'{m} 分钟',hm_hm:'{h} 小时 {m} 分钟'},
+yue:{_n:'廣東話',_html:'yue-Hant',_loc:'zh-HK',lang:'語言',
+title:'吉隆坡同雪蘭莪鐵路搵路',lede:'輕快鐵、捷運、單軌火車、KTM 電動火車同 ERL 機場快鐵。揀兩個車站，就可以比較最快、轉車最少同最平嘅路線。',
+tab_routes:'路線',tab_ix:'轉車站',tab_lines:'線路',from:'由',to:'去',ph_station:'輸入車站名',swap:'對調出發同目的地',my50:'我有 My50 月票（Rapid KL 鐵路免費）',
+ix_h:'轉車站：線路喺邊度交匯',ix_lede:'<span class="pd">付費區連通</span>即係唔使拍卡出閘就可以轉車，成程只收一次 Rapid KL 車費。<span class="np">出閘步行</span>即係要拍卡出閘、行過去，再重新計車費。',
+ix_find:'搵車站',ix_ph:'例如 KL Sentral',th_station:'車站',th_lines:'線路',th_connects:'連去',th_conn:'連接方式',th_walk:'步行',
+lines_h:'線路同車站',lines_lede:'粗體嘅係轉車站。㩒任何車站就可以用：第一下填入出發站，下一下填入目的地。',
+fares_h:'車費同時間點樣計',
+n1:"<strong>Rapid KL（輕快鐵、捷運、單軌火車）</strong>按距離收費，大約 RM0.90 + 每公里 RM0.12，最少 RM1.00，最多大約 RM6.40，用 Touch 'n Go 或銀行卡付款。經付費區連通轉車都係計一次車費。",
+n2:'<strong>KTM 電動火車</strong>另外收費，大約 RM0.80 + 每公里 RM0.12。每次喺 KTM 同 Rapid KL 之間轉車，都要拍卡出閘再俾過車費。',
+n3:'<strong>ERL</strong>：由 KL Sentral 搭 KLIA Ekspres 或 KLIA Transit 去機場任何一個客運大樓大約 RM55。由 Putrajaya Sentral 出發就平好多（大約 RM9.40），所以最平嘅機場路線通常係先搭捷運布城線南下。',
+n4:'<strong>My50</strong> 係 RM50、30 日任搭 Rapid KL 火車同巴士嘅月票（限馬來西亞公民），唔包 KTM 同 ERL。',
+n5:'<strong>時間</strong>包括搭車、喺月台之間行路，同平均等車時間（大約係班次相隔嘅一半：輕快鐵大約 4 至 5 分鐘，捷運 5 至 6，單軌火車 6，KTM 大約 20，KLIA Transit 30）。繁忙時間會快啲，夜晚會慢啲。',
+n6:'<strong>未包括</strong>：BRT Sunway、輕快鐵莎阿南線、接駁巴士。所有車費同時間都係估計，只供參考：要準確數字請睇 Rapid KL、KTMB 或 KLIA Ekspres 官方車費表。',
+tip_h:'鍾意 KL Rail 嗎？',tip_p:'呢個 app 係免費嘅。如果幫你慳到時間或者錢，打賞幾多都得，可以支持每個禮拜更新路線同車費。',tip_other:'其他',tip_aria:'打賞金額',
+qr_scan:"<strong>用 Touch 'n Go eWallet 掃描</strong>，或者任何支援 DuitNow QR 嘅銀行 app，然後輸入上面嘅金額。",
+qr1:'喺呢部手機：長㩒個 QR 碼，儲存圖片。',qr2:"喺 Touch 'n Go eWallet 㩒 Scan，再喺相簿揀返張圖。",qr3:'輸入金額，俾錢。',qr_save:'儲存 QR 圖片',
+foot:'車站列表跟巴生谷綜合交通地圖。車費同時間係模型估計，唔係官方價錢。路線同車費最後核對日期：',
+msg_pick:'請喺列表揀車站名。',msg_choose:'揀你由邊度出發同去邊度。',msg_same:'出發站同目的地係同一個站。',msg_none:'搵唔到鐵路路線。',
+fast:'最快',few:'轉車最少',cheap:'最平',alt:'其他選擇',x0:'唔使轉車',x1:'轉 1 次車',xn:'轉 {n} 次車',
+sum:'搭車 {r} 分鐘，等車大約 {w} 分鐘，行路 {k} 分鐘',stops:'{n} 個站',same_plat:'喺同一個月台轉車',
+change_at:'喺 <strong>{s}</strong> 轉車，行 {w} 分鐘',walk_from:'由 <strong>{a}</strong> 行 {w} 分鐘去 <strong>{b}</strong>',paid_no:'付費區連通，唔使再俾車費',tap_new:'拍卡出閘，重新俾車費',
+towards:'{line}，往 {t} 方向 · 大約每 {h} 分鐘一班',between:'中間經過 {n} 個站 · 搭 {m} 分鐘',between1:'中間經過 1 個站 · 搭 {m} 分鐘',ride:'搭 {m} 分鐘',getoff:'落車',arrive:'到達',
+fare_h:'車費明細',th_ticket:'車票',th_journey:'行程',th_dist:'距離',th_fare:'車費',total:'合計（估計）',
+same_station:'同一個站',paid_link:'付費區連通',walk_out:'出閘步行',min:'{n} 分鐘',
+ix_all:'全部線路',ix_count:'{n} 個連接',ix_of:'{t} 個入面有 {n} 個連接',ix_on:'（{l}）',ix_none:'冇符合嘅轉車站。',
+line_meta:'{n} 個站 · {a} 至 {b} · 大約每 {h} 分鐘一班',
+tip_btn:'打賞 RM {a}',tip_or:'或者網上俾 RM {a}',tip_plain:'打賞',tip_note:'喺付款頁面輸入 RM {a}。',tip_bad:'請輸入金額，例如 3 或者 2.50。',tip_min:'最少打賞 RM {n}。',tip_max:'最多打賞 RM {n}。',
+hm_m:'{m} 分鐘',hm_hm:'{h} 個鐘 {m} 分鐘'},
+ta:{_n:'தமிழ்',_html:'ta',_loc:'ta-MY',lang:'மொழி',
+title:'கோலாலம்பூர் & சிலாங்கூர் ரயில் வழி தேடி',lede:'LRT, MRT, மோனோரயில், KTM கொமுட்டர் மற்றும் ERL விமான நிலைய ரயில்கள். இரண்டு நிலையங்களைத் தேர்ந்தெடுத்து, வேகமான வழி, குறைந்த மாற்றங்கள் கொண்ட வழி, மலிவான கட்டணம் ஆகியவற்றை ஒப்பிடுங்கள்.',
+tab_routes:'வழிகள்',tab_ix:'மாற்று நிலையங்கள்',tab_lines:'தடங்கள்',from:'இருந்து',to:'வரை',ph_station:'நிலையப் பெயரைத் தட்டச்சு செய்யவும்',swap:'புறப்பாடு, சேருமிடத்தை மாற்றவும்',my50:'என்னிடம் My50 பாஸ் உள்ளது (Rapid KL ரயில் இலவசம்)',
+ix_h:'மாற்று நிலையங்கள்: தடங்கள் சந்திக்கும் இடங்கள்',ix_lede:'<span class="pd">கட்டணப் பகுதி இணைப்பு</span> வெளியே டேப் செய்யாமல் ரயில் மாற உதவும்; முழுப் பயணத்திற்கும் ஒரே Rapid KL கட்டணம். <span class="np">வெளியே நடை</span> என்றால் டேப் செய்து வெளியேறி, நடந்து, புதிய கட்டணம் தொடங்க வேண்டும்.',
+ix_find:'நிலையத்தைத் தேடுங்கள்',ix_ph:'எ.கா. KL Sentral',th_station:'நிலையம்',th_lines:'தடங்கள்',th_connects:'இணைப்பு நிலையம்',th_conn:'இணைப்பு வகை',th_walk:'நடை',
+lines_h:'தடங்களும் நிலையங்களும்',lines_lede:'தடித்த எழுத்தில் உள்ளவை மாற்று நிலையங்கள். எந்த நிலையத்தையும் தட்டிப் பயன்படுத்தலாம்: முதல் தட்டு புறப்படும் இடத்தையும், அடுத்தது சேருமிடத்தையும் நிரப்பும்.',
+fares_h:'கட்டணமும் நேரமும் கணக்கிடப்படும் முறை',
+n1:"<strong>Rapid KL (LRT, MRT, மோனோரயில்)</strong> தூரத்தின்படி கட்டணம்: சுமார் RM0.90 + கி.மீ.க்கு RM0.12, குறைந்தது RM1.00, அதிகபட்சம் சுமார் RM6.40 (Touch 'n Go அல்லது வங்கி அட்டை). கட்டணப் பகுதி இணைப்பு வழியாக மாறினால் ஒரே கட்டணம்.",
+n2:'<strong>KTM கொமுட்டர்</strong> தனிக் கட்டணம்: சுமார் RM0.80 + கி.மீ.க்கு RM0.12. KTM மற்றும் Rapid KL இடையே ஒவ்வொரு மாற்றத்திற்கும் வெளியேறி மீண்டும் செலுத்த வேண்டும்.',
+n3:'<strong>ERL</strong>: KL Sentral இலிருந்து எந்த விமான நிலைய முனையத்திற்கும் KLIA Ekspres, KLIA Transit சுமார் RM55. Putrajaya Sentral இலிருந்து மிகக் குறைவு (சுமார் RM9.40); அதனால்தான் மலிவான விமான நிலைய வழி பெரும்பாலும் முதலில் MRT புத்ராஜெயா தடத்தில் தெற்கே செல்கிறது.',
+n4:'<strong>My50</strong> என்பது Rapid KL ரயில்கள், பேருந்துகளுக்கான RM50, 30 நாள் வரம்பற்ற பாஸ் (மலேசியர்களுக்கு). இது KTM அல்லது ERL ஐ உள்ளடக்காது.',
+n5:'<strong>நேரம்</strong>: பயணம், நடைமேடைகளுக்கு இடையே நடை, ரயில்களுக்கு இடையிலான வழக்கமான இடைவெளியில் பாதி அளவு சராசரிக் காத்திருப்பு (LRT சுமார் 4 முதல் 5 நிமி, MRT 5 முதல் 6, மோனோரயில் 6, KTM சுமார் 20, KLIA Transit 30) அடங்கும். நெரிசல் நேரத்தில் வேகமாகவும், இரவில் மெதுவாகவும் இருக்கும்.',
+n6:'<strong>உள்ளடக்கப்படாதவை</strong>: BRT Sunway, LRT ஷா ஆலம் தடம், இணைப்புப் பேருந்துகள். எல்லாக் கட்டணங்களும் நேரங்களும் திட்டமிடலுக்கான மதிப்பீடுகள் மட்டுமே: துல்லியமான தொகைக்கு Rapid KL, KTMB அல்லது KLIA Ekspres கட்டண அட்டவணையைப் பாருங்கள்.',
+tip_h:'KL Rail பிடித்திருக்கிறதா?',tip_p:'இந்தச் செயலி இலவசம். உங்கள் நேரத்தையோ பணத்தையோ மிச்சப்படுத்தியிருந்தால், எந்தத் தொகையிலும் அன்பளிப்பு அளித்து வாராந்திரப் புதுப்பிப்புகளுக்கு ஆதரவளியுங்கள்.',tip_other:'வேறு',tip_aria:'அன்பளிப்புத் தொகை',
+qr_scan:"<strong>Touch 'n Go eWallet மூலம் ஸ்கேன் செய்யுங்கள்</strong> அல்லது DuitNow QR படிக்கும் எந்த வங்கிச் செயலியையும் பயன்படுத்தலாம்; பின்னர் மேலே உள்ள தொகையை உள்ளிடுங்கள்.",
+qr1:'இந்தத் தொலைபேசியில்: QR ஐ அழுத்திப் பிடித்து படத்தைச் சேமிக்கவும்.',qr2:"Touch 'n Go eWallet இல் Scan ஐத் தட்டி, சேமித்த படத்தைப் புகைப்படங்களிலிருந்து தேர்ந்தெடுக்கவும்.",qr3:'தொகையை உள்ளிட்டுச் செலுத்தவும்.',qr_save:'QR படத்தைச் சேமிக்கவும்',
+foot:'நிலையப் பட்டியல் கிள்ளான் பள்ளத்தாக்கு ஒருங்கிணைந்த போக்குவரத்து வரைபடத்தைப் பின்பற்றுகிறது. கட்டணம், நேரம் ஆகியவை மாதிரி மதிப்பீடுகள், அதிகாரப்பூர்வ விலைகள் அல்ல. வழிகளும் கட்டணங்களும் கடைசியாகச் சரிபார்க்கப்பட்ட நாள்:',
+msg_pick:'பட்டியலிலிருந்து நிலையப் பெயரைத் தேர்ந்தெடுக்கவும்.',msg_choose:'புறப்படும் இடத்தையும் சேருமிடத்தையும் தேர்ந்தெடுக்கவும்.',msg_same:'புறப்படும் நிலையமும் சேருமிடமும் ஒன்றே.',msg_none:'ரயில் வழி கிடைக்கவில்லை.',
+fast:'வேகமானது',few:'குறைந்த மாற்றங்கள்',cheap:'மலிவானது',alt:'மாற்று வழி',x0:'மாற்றம் இல்லை',x1:'1 மாற்றம்',xn:'{n} மாற்றங்கள்',
+sum:'பயணம் {r} நிமி, காத்திருப்பு ~{w} நிமி, நடை {k} நிமி',stops:'{n} நிறுத்தங்கள்',same_plat:'அதே நடைமேடையில் ரயில் மாறவும்',
+change_at:'<strong>{s}</strong> இல் மாறவும், {w} நிமி நடை',walk_from:'<strong>{a}</strong> இலிருந்து <strong>{b}</strong> க்கு {w} நிமி நடக்கவும்',paid_no:'கட்டணப் பகுதி இணைப்பு, புதிய கட்டணம் இல்லை',tap_new:'டேப் செய்து வெளியேறவும், புதிய கட்டணம்',
+towards:'{line}, {t} நோக்கி · ~{h} நிமிடத்திற்கு ஒருமுறை',between:'இடையில் {n} நிறுத்தங்கள் · {m} நிமி பயணம்',between1:'இடையில் 1 நிறுத்தம் · {m} நிமி பயணம்',ride:'{m} நிமி பயணம்',getoff:'இறங்கவும்',arrive:'சென்றடைதல்',
+fare_h:'கட்டண விவரம்',th_ticket:'டிக்கெட்',th_journey:'பயணம்',th_dist:'தூரம்',th_fare:'கட்டணம்',total:'மொத்தம் (மதிப்பீடு)',
+same_station:'அதே நிலையம்',paid_link:'கட்டணப் பகுதி இணைப்பு',walk_out:'வெளியே நடை',min:'{n} நிமி',
+ix_all:'எல்லாத் தடங்களும்',ix_count:'{n} இணைப்புகள்',ix_of:'{t} இல் {n} இணைப்புகள்',ix_on:' ({l})',ix_none:'பொருந்தும் மாற்று நிலையம் இல்லை.',
+line_meta:'{n} நிலையங்கள் · {a} முதல் {b} வரை · ~{h} நிமிடத்திற்கு ஒருமுறை',
+tip_btn:'RM {a} அன்பளிப்பு',tip_or:'அல்லது RM {a} ஆன்லைனில் செலுத்தவும்',tip_plain:'அன்பளிப்பு',tip_note:'கட்டணப் பக்கத்தில் RM {a} உள்ளிடவும்.',tip_bad:'3 அல்லது 2.50 போன்ற தொகையை உள்ளிடவும்.',tip_min:'குறைந்தபட்ச அன்பளிப்பு RM {n}.',tip_max:'அதிகபட்ச அன்பளிப்பு RM {n}.',
+hm_m:'{m} நிமி',hm_hm:'{h} மணி {m} நிமி'}
+};
+let LANG='en';
+const t=(k,v={})=>(I18N[LANG][k]??I18N.en[k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
 const LINES=[
 {id:'KJ',n:'LRT Kelana Jaya',c:'#d50032',sys:'rapid',sp:.8,hw:4,km:1.27,st:["Gombak","Taman Melati","Wangsa Maju","Sri Rampai","Setiawangsa","Jelatek","Dato' Keramat","Damai","Ampang Park","KLCC","Kampung Baru","Dang Wangi","Masjid Jamek","Pasar Seni","KL Sentral","Bangsar","Abdullah Hukum","Kerinchi","Universiti","Taman Jaya","Asia Jaya","Taman Paramount","Taman Bahagia","Kelana Jaya","Lembah Subang","Ara Damansara","Glenmarie","Subang Jaya","SS 15","SS 18","USJ 7","Taipan","Wawasan","USJ 21","Alam Megah","Subang Alam","Putra Heights"]},
 {id:'AG',n:'LRT Ampang',c:'#e57200',sys:'rapid',sp:.65,hw:5,km:1.2,st:["Sentul Timur","Sentul","Titiwangsa","PWTC","Sultan Ismail","Bandaraya","Masjid Jamek","Plaza Rakyat","Hang Tuah","Pudu","Chan Sow Lin","Miharja","Maluri","Pandan Jaya","Pandan Indah","Cempaka","Cahaya","Ampang"]},
@@ -355,14 +507,14 @@ function plan(o,d,my50){
   keep=keep.filter(a=>a===fast||a===few||a===cheap||!keep.some(b=>b!==a&&Math.abs(b.time-a.time)<=2&&b.fare<=a.fare&&b.x<=a.x));
   [fast,few,cheap].forEach(r=>{if(!keep.includes(r))keep.push(r)});
   keep.sort((a,b)=>a.time-b.time);keep=keep.slice(0,5);
-  keep.forEach(r=>r.tags=[r===fast&&'Fastest',r===few&&'Fewest changes',r===cheap&&'Cheapest'].filter(Boolean));
+  keep.forEach(r=>r.tags=[r===fast&&'fast',r===few&&'few',r===cheap&&'cheap'].filter(Boolean));
   return keep;
 }
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const badge=id=>`<span class="b${LN[id].dk?' dk':''}" style="background:${LN[id].c}" title="${esc(LN[id].n)}">${id}</span>`;
-const hm=m=>m<60?`${m} min`:`${Math.floor(m/60)} h ${m%60} min`;
+const hm=m=>m<60?t('hm_m',{m}):t('hm_hm',{h:Math.floor(m/60),m:m%60});
 const rm=f=>f===0?'RM 0.00':`RM ${f.toFixed(2)}`;
 $('rib').innerHTML=LINES.map(l=>`<i style="background:${l.c}"></i>`).join('');
 $('stl').innerHTML=NAMES.map(n=>`<option value="${esc(n)}">`).join('');
@@ -374,38 +526,38 @@ function run(){
   fi.classList.toggle('bad',!!fi.value&&!o);ti.classList.toggle('bad',!!ti.value&&!d);
   try{localStorage.setItem('klrail',JSON.stringify({f:fi.value,t:ti.value,my50}))}catch(e){}
   $('msg').textContent='';
-  if(!o||!d){lastKey='';$('opts').innerHTML='';$('map').innerHTML=`<p class="lede">${(fi.value&&!o)||(ti.value&&!d)?'Pick a station name from the list.':'Choose where you start and where you are going.'}</p>`;return}
-  if(o===d){lastKey='';$('msg').textContent='From and To are the same station.';$('opts').innerHTML='';$('map').innerHTML='';return}
+  if(!o||!d){lastKey='';$('opts').innerHTML='';$('map').innerHTML=`<p class="lede">${(fi.value&&!o)||(ti.value&&!d)?t('msg_pick'):t('msg_choose')}</p>`;return}
+  if(o===d){lastKey='';$('msg').textContent=t('msg_same');$('opts').innerHTML='';$('map').innerHTML='';return}
   const key=o+'§'+d+'§'+my50;if(key===lastKey&&opts.length)return;lastKey=key;
   opts=plan(o,d,my50);sel=0;
-  if(!opts.length){$('map').innerHTML='<p>No rail route found.</p>';return}
+  if(!opts.length){$('map').innerHTML=`<p>${t('msg_none')}</p>`;return}
   drawOpts();drawMap();
 }
 function strip(r){const T=r.parts.reduce((a,x)=>a+(x.k==='r'?x.t:x.walk),0)||1;
   return `<div class="strip" aria-hidden="true">${r.parts.map(x=>x.k==='r'?`<i style="flex:${x.t/T};background:${LN[x.l].c}"></i>`:`<i class="w" style="flex:${Math.max(x.walk,1)/T}"></i>`).join('')}</div>`}
 function drawOpts(){
   $('opts').innerHTML=opts.map((r,i)=>`<button class="opt" data-i="${i}" aria-pressed="${i===sel}">
-    <span class="tags">${r.tags.map(t=>`<span class="tag on">${t}</span>`).join('')}${r.tags.length?'':'<span class="tag">Alternative</span>'}</span>
-    <span class="figs"><span class="big">${hm(r.time)}</span><span class="big">${rm(r.fare)}</span><span class="sm">${r.x===0?'No changes':r.x+(r.x>1?' changes':' change')}</span></span>
+    <span class="tags">${r.tags.map(k=>`<span class="tag on">${t(k)}</span>`).join('')}${r.tags.length?'':`<span class="tag">${t('alt')}</span>`}</span>
+    <span class="figs"><span class="big">${hm(r.time)}</span><span class="big">${rm(r.fare)}</span><span class="sm">${r.x===0?t('x0'):r.x===1?t('x1'):t('xn',{n:r.x})}</span></span>
     ${strip(r)}<span class="sm">${r.legs.map(l=>badge(l.l)).join(' ')}</span></button>`).join('');
 }
 function drawMap(){
   const r=opts[sel];let h=`<div class="sum"><span class="big">${hm(r.time)}</span><span class="big">${rm(r.fare)}</span>
-    <span class="sm">${Math.round(r.ride)} min riding, ~${Math.round(r.wait)} waiting, ${Math.round(r.walk)} walking</span><span class="sm">${r.legs.reduce((a,l)=>a+l.stops.length-1,0)} stops</span></div><ol class="tl">`;
+    <span class="sm">${t('sum',{r:Math.round(r.ride),w:Math.round(r.wait),k:Math.round(r.walk)})}</span><span class="sm">${t('stops',{n:r.legs.reduce((a,l)=>a+l.stops.length-1,0)})}</span></div><ol class="tl">`;
   r.parts.forEach((x,i)=>{
     if(x.k==='x'){
       const sameName=x.from===x.to;
-      h+=`<li class="x"><span class="xb">${x.walk===0?'Change trains on the same platform':sameName?`Change at <strong>${esc(x.from)}</strong>, ${x.walk} min walk`:`Walk ${x.walk} min from <strong>${esc(x.from)}</strong> to <strong>${esc(x.to)}</strong>`}
-        · ${x.paid?'<span class="pd">paid link, no new fare</span>':'<span class="np">tap out, new fare</span>'}</span></li>`;return}
+      h+=`<li class="x"><span class="xb">${x.walk===0?t('same_plat'):sameName?t('change_at',{s:esc(x.from),w:x.walk}):t('walk_from',{a:esc(x.from),b:esc(x.to),w:x.walk})}
+        · ${x.paid?`<span class="pd">${t('paid_no')}</span>`:`<span class="np">${t('tap_new')}</span>`}</span></li>`;return}
     const L=LN[x.l],term=x.dir>0?L.st.at(-1):L.st[0],c=`style="--c:${L.c}"`,mid=x.stops.slice(1,-1);
-    h+=`<li class="s first" ${c}><div class="nm">${esc(x.stops[0])}</div><div class="dt">${badge(x.l)} ${esc(L.n)} towards ${esc(term)} · every ~${L.hw} min</div></li>`;
-    if(mid.length)h+=`<li class="m" ${c}><details${mid.length<=4?' open':''}><summary>${mid.length} stop${mid.length>1?'s':''} in between · ${Math.round(x.t)} min ride</summary><ol>${mid.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></details></li>`;
-    else h+=`<li class="m" ${c}><span class="dt">${Math.round(x.t)} min ride</span></li>`;
-    h+=`<li class="s last" ${c}><div class="nm">${esc(x.stops.at(-1))}</div><div class="dt">${r.parts.slice(i+1).some(p=>p.k==='r')?'Get off':'Arrive'}</div></li>`;
+    h+=`<li class="s first" ${c}><div class="nm">${esc(x.stops[0])}</div><div class="dt">${badge(x.l)} ${t('towards',{line:esc(L.n),t:esc(term),h:L.hw})}</div></li>`;
+    if(mid.length)h+=`<li class="m" ${c}><details${mid.length<=4?' open':''}><summary>${t(mid.length>1?'between':'between1',{n:mid.length,m:Math.round(x.t)})}</summary><ol>${mid.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></details></li>`;
+    else h+=`<li class="m" ${c}><span class="dt">${t('ride',{m:Math.round(x.t)})}</span></li>`;
+    h+=`<li class="s last" ${c}><div class="nm">${esc(x.stops.at(-1))}</div><div class="dt">${r.parts.slice(i+1).some(p=>p.k==='r')?t('getoff'):t('arrive')}</div></li>`;
   });
-  h+=`</ol><div class="fare"><h3 style="margin:0 0 6px;font-size:18px">Fare breakdown</h3><div class="scroll"><table><thead><tr><th>Ticket</th><th>Journey</th><th class="n">Distance</th><th class="n">Fare</th></tr></thead><tbody>
+  h+=`</ol><div class="fare"><h3 style="margin:0 0 6px;font-size:18px">${t('fare_h')}</h3><div class="scroll"><table><thead><tr><th>${t('th_ticket')}</th><th>${t('th_journey')}</th><th class="n">${t('th_dist')}</th><th class="n">${t('th_fare')}</th></tr></thead><tbody>
     ${r.segs.map(s=>`<tr><td>${s.lines.filter((l,i,a)=>a.indexOf(l)===i).map(badge).join(' ')} ${s.sys==='rapid'?'Rapid KL':s.sys==='ktm'?'KTM':'ERL'}</td><td>${esc(s.from)} → ${esc(s.to)}</td><td class="n">${Math.round(s.km)} km</td><td class="n">${rm(s.fare)}${s.sys==='rapid'&&$('my50').checked?' (My50)':''}</td></tr>`).join('')}
-    <tr><td colspan="3"><strong>Total, estimated</strong></td><td class="n"><strong>${rm(r.fare)}</strong></td></tr></tbody></table></div></div>`;
+    <tr><td colspan="3"><strong>${t('total')}</strong></td><td class="n"><strong>${rm(r.fare)}</strong></td></tr></tbody></table></div></div>`;
   $('map').innerHTML=h;
 }
 $('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;sel=+b.dataset.i;drawOpts();drawMap();
@@ -425,17 +577,19 @@ for(const x of XE){if(x.walk===0)continue;const k=x.a.s<=x.b.s?x.a.s+'§'+x.b.s:
   const g=IX.get(key);[x.a,x.b].forEach(n=>(n.s===a?g.la:g.lb).add(n.l));}
 const lineSet=s=>[...new Set(byName.get(s).map(id=>N.get(id).l))];
 const rows=[...IX.values()].sort((p,q)=>p.a.localeCompare(q.a)||p.walk-q.walk);
-$('ix').tBodies[0].innerHTML=rows.map(g=>{const same=g.a===g.b;const side=same?[...g.la,...g.lb].filter((v,i,a)=>a.indexOf(v)===i):[...g.la];
+const renderIx=()=>{$('ix').tBodies[0].innerHTML=rows.map(g=>{const same=g.a===g.b;const side=same?[...g.la,...g.lb].filter((v,i,a)=>a.indexOf(v)===i):[...g.la];
   const ls=[...g.la,...g.lb].join(' '),q=(g.a+' '+g.b).toLowerCase();
-  return `<tr data-q="${esc(q)}" data-ls="${ls}"><td data-l="Station"><strong>${esc(g.a)}</strong></td><td data-l="Lines"><span>${(same?side:[...g.la]).map(badge).join(' ')}</span></td><td data-l="Connects to"><span>${same?'Same station':esc(g.b)+' '+[...g.lb].map(badge).join(' ')}</span></td>
-  <td data-l="Connection">${g.paid?'<span class="pd">Paid link</span>':'<span class="np">Walk outside</span>'}</td><td class="n" data-l="Walk">${g.walk} min</td></tr>`}).join('');
+  return `<tr data-q="${esc(q)}" data-ls="${ls}"><td data-l="${t('th_station')}"><strong>${esc(g.a)}</strong></td><td data-l="${t('th_lines')}"><span>${(same?side:[...g.la]).map(badge).join(' ')}</span></td><td data-l="${t('th_connects')}"><span>${same?t('same_station'):esc(g.b)+' '+[...g.lb].map(badge).join(' ')}</span></td>
+  <td data-l="${t('th_conn')}">${g.paid?`<span class="pd">${t('paid_link')}</span>`:`<span class="np">${t('walk_out')}</span>`}</td><td class="n" data-l="${t('th_walk')}">${t('min',{n:g.walk})}</td></tr>`}).join('');};
+renderIx();
 
 $('ixcnt').textContent=rows.length;
 let ixLine='';
-$('ixl').innerHTML=`<button type="button" data-l="" aria-pressed="true">All lines</button>`+LINES.map(l=>`<button type="button" data-l="${l.id}" aria-pressed="false" title="${esc(l.n)}">${badge(l.id)}</button>`).join('');
+const renderIxl=()=>{$('ixl').innerHTML=`<button type="button" data-l="" aria-pressed="${!ixLine}">${t('ix_all')}</button>`+LINES.map(l=>`<button type="button" data-l="${l.id}" aria-pressed="${ixLine===l.id}" title="${esc(l.n)}">${badge(l.id)}</button>`).join('')};
+renderIxl();
 const ixFilter=()=>{const q=$('ixq').value.trim().toLowerCase();let n=0;
   for(const tr of $('ix').tBodies[0].rows){const ok=(!q||tr.dataset.q.includes(q))&&(!ixLine||tr.dataset.ls.split(' ').includes(ixLine));tr.hidden=!ok;if(ok)n++}
-  $('ixn').textContent=n===rows.length?`${n} connections`:n?`${n} of ${rows.length} connections`+(ixLine?` on ${LN[ixLine].n}`:''):'No interchanges match.'};
+  $('ixn').textContent=n===rows.length?t('ix_count',{n}):n?t('ix_of',{n,t:rows.length})+(ixLine?t('ix_on',{l:LN[ixLine].n}):''):t('ix_none')};
 $('ixq').addEventListener('input',ixFilter);
 $('ixl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ixLine=b.dataset.l;$('ixl').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));ixFilter()});
 ixFilter();
@@ -445,34 +599,49 @@ const show=()=>{const v=VIEWS.includes(location.hash.slice(1))?location.hash.sli
   document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})};
 addEventListener('hashchange',show);
 const IXN=new Set();XE.forEach(x=>{IXN.add(x.a.s);IXN.add(x.b.s)});
-$('lines').innerHTML=LINES.map(l=>`<div class="ln" style="--c:${l.c}"><h3>${badge(l.id)} ${esc(l.n)}</h3><div class="dt">${l.st.length} stations · ${esc(l.st[0])} to ${esc(l.st.at(-1))} · every ~${l.hw} min</div>
-  <div class="chips">${l.st.map(s=>`<button type="button" class="${IXN.has(s)?'ix':''}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`).join('');
+const renderLines=()=>{$('lines').innerHTML=LINES.map(l=>`<div class="ln" style="--c:${l.c}"><h3>${badge(l.id)} ${esc(l.n)}</h3><div class="dt">${t('line_meta',{n:l.st.length,a:esc(l.st[0]),b:esc(l.st.at(-1)),h:l.hw})}</div>
+  <div class="chips">${l.st.map(s=>`<button type="button" class="${IXN.has(s)?'ix':''}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`).join('')};
+renderLines();
 let nextTo=false;
 $('lines').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;$(nextTo?'to':'from').value=b.dataset.s;nextTo=!nextTo;run();
   if(location.hash!=='#planner')location.hash='planner';window.scrollTo({top:0,behavior:'smooth'})});
 
+let setTip=()=>{},tipErr='';
+const showTipErr=()=>{$('tipmsg').textContent=tipErr?t(tipErr,{n:tipErr==='tip_min'?TIP_MIN:TIP_MAX}):''};
 if(PAY_URL||PAY_QR){
   $('tipband').hidden=false;let tip=5;
   if(PAY_QR){$('qrbox').hidden=false;$('qrimg').src=PAY_QR;$('qrsave').href=PAY_QR;if(window.top!==window)$('qrsave').hidden=true}
-  if(PAY_URL){$('pay').hidden=false;if(PAY_QR)$('pay').textContent='Or pay online'}
-  const setTip=()=>{const ok=tip>=TIP_MIN&&tip<=TIP_MAX,a=ok?tip.toFixed(2):'';
+  if(PAY_URL)$('pay').hidden=false;
+  setTip=()=>{const ok=tip>=TIP_MIN&&tip<=TIP_MAX,a=ok?tip.toFixed(2):'';
     $('qramt').textContent=ok?`RM ${a}`:'RM –';
-    $('pay').textContent=ok?(PAY_QR?`Or pay RM ${a} online`:`Tip RM ${a}`):'Tip';$('pay').setAttribute('aria-disabled',String(!ok));
+    $('pay').textContent=ok?t(PAY_QR?'tip_or':'tip_btn',{a}):t('tip_plain');$('pay').setAttribute('aria-disabled',String(!ok));
     $('pay').href=ok?PAY_URL.replace('{amount}',encodeURIComponent(a)):'#';
-    const note=$('tipnote');note.hidden=!ok||!PAY_URL||PAY_URL.includes('{amount}');note.textContent=`Enter RM ${a} on the payment page.`};
+    const note=$('tipnote');note.hidden=!ok||!PAY_URL||PAY_URL.includes('{amount}');note.textContent=t('tip_note',{a})};
   const pick=b=>{document.querySelectorAll('.amt').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('tipown').closest('.own').classList.toggle('on',!b)};
-  $('tipf').addEventListener('click',e=>{const b=e.target.closest('.amt');if(!b)return;pick(b);$('tipown').value='';$('tipmsg').textContent='';tip=+b.dataset.v;setTip()});
+  $('tipf').addEventListener('click',e=>{const b=e.target.closest('.amt');if(!b)return;pick(b);$('tipown').value='';tipErr='';showTipErr();tip=+b.dataset.v;setTip()});
   $('tipown').addEventListener('input',()=>{const v=$('tipown').value.replace(',','.').trim();pick(null);
-    if(!v){$('tipmsg').textContent='';tip=0;setTip();return}
+    if(!v){tipErr='';showTipErr();tip=0;setTip();return}
     const n=/^\d+(\.\d{1,2})?$/.test(v)?+v:NaN;tip=n;
-    $('tipmsg').textContent=isNaN(n)?'Enter an amount like 3 or 2.50.':n<TIP_MIN?`The smallest tip is RM ${TIP_MIN}.`:n>TIP_MAX?`The largest tip is RM ${TIP_MAX}.`:'';setTip()});
+    tipErr=isNaN(n)?'tip_bad':n<TIP_MIN?'tip_min':n>TIP_MAX?'tip_max':'';showTipErr();setTip()});
   $('tipf').addEventListener('submit',e=>e.preventDefault());
   setTip();
 }
-{const [y,m,d]=DATA_CHECKED.split('-').map(Number);$('chk').textContent=new Date(y,m-1,d).toLocaleDateString('en-MY',{day:'numeric',month:'long',year:'numeric'})}
+const setDate=()=>{const [y,m,d]=DATA_CHECKED.split('-').map(Number);let s;try{s=new Date(y,m-1,d).toLocaleDateString(I18N[LANG]._loc,{day:'numeric',month:'long',year:'numeric'})}catch(e){s=DATA_CHECKED}$('chk').textContent=s};
+const applyLang=()=>{document.documentElement.lang=I18N[LANG]._html;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll('[data-th]').forEach(e=>e.innerHTML=t(e.dataset.th));
+  document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
+  document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)));
+  setDate();renderIx();renderIxl();ixFilter();renderLines();setTip();showTipErr();
+  if(opts.length&&lastKey){drawOpts();drawMap()}else run()};
+$('lang').innerHTML=Object.entries(I18N).map(([k,v])=>`<option value="${k}">${esc(v._n)}</option>`).join('');
+{let l=null;try{l=localStorage.getItem('klrail-lang')}catch(e){}
+  if(!I18N[l]){const n=(navigator.language||'en').toLowerCase();l=n.startsWith('ms')||n.startsWith('id')?'ms':n.startsWith('ta')?'ta':/^zh-(hk|mo)|^yue/.test(n)?'yue':n.startsWith('zh')?'zh':'en'}
+  LANG=l;$('lang').value=l}
+$('lang').addEventListener('change',()=>{LANG=$('lang').value;try{localStorage.setItem('klrail-lang',LANG)}catch(e){}applyLang()});
 let saved=null;try{saved=JSON.parse(localStorage.getItem('klrail'))}catch(e){}
 $('from').value=saved?.f||'Gombak';$('to').value=saved?.t||'KLIA Terminal 1';$('my50').checked=!!saved?.my50;
-show();run();
+show();applyLang();
 }
 </script>
 </body>

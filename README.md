@@ -19,6 +19,10 @@ The page has three tabs:
 - Live site: https://it-fadzly.github.io/kl-rail/ (GitHub Pages, from `main`)
 - Or open `index.html` in a browser. There is no build step and nothing to install.
 
+## Languages
+
+Choose from the menu at the top: English, Bahasa Melayu, 中文 (华语, Simplified Chinese), 廣東話 (Cantonese, Traditional Chinese) and தமிழ் (Tamil). The app starts in the phone's language when it is one of these and remembers the choice. Station and line names stay as officially signed. All text lives in the `I18N` table in `index.html`; every language has the same keys.
+
 ## On your phone
 
 The page works at any width, and you can add it to your home screen (Android: browser menu, then Install app or Add to Home screen; iPhone: Share, then Add to Home Screen). It opens full screen like an app.

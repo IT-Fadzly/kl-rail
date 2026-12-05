@@ -423,7 +423,7 @@ $('lines').addEventListener('click',e=>{const b=e.target.closest('button[data-s]
 
 if(PAY_URL||PAY_QR){
   $('tipband').hidden=false;let tip=5;
-  if(PAY_QR){$('qrbox').hidden=false;$('qrimg').src=PAY_QR;$('qrsave').href=PAY_QR}
+  if(PAY_QR){$('qrbox').hidden=false;$('qrimg').src=PAY_QR;$('qrsave').href=PAY_QR;if(window.top!==window)$('qrsave').hidden=true}
   if(PAY_URL){$('pay').hidden=false;if(PAY_QR)$('pay').textContent='Or pay online'}
   const setTip=()=>{const ok=tip>=TIP_MIN&&tip<=TIP_MAX,a=ok?tip.toFixed(2):'';
     $('qramt').textContent=ok?`RM ${a}`:'RM –';

@@ -8,7 +8,11 @@ Pick two stations to compare:
 - **Fewest changes**
 - **Cheapest**: estimated fare per ticket, with an option for the My50 pass
 
-It also lists every interchange (paid link or walk outside the gates) and all stations by line.
+The page has three tabs:
+
+- **Routes**: the planner
+- **Interchanges**: every place lines meet (paid link or walk outside the gates, with walking time), searchable and filterable by line
+- **Lines**: every line and its stations; tap a station to plan from or to it
 
 ## Open it
 

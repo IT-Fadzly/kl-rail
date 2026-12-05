@@ -105,6 +105,17 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .chips button.ix{font-weight:800}
 .notes{columns:2 340px;column-gap:32px;font-size:15px}
 .notes p{break-inside:avoid}
+.tabs{display:flex;gap:4px;margin-top:14px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs a{display:flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;font-weight:800;color:var(--mute);text-decoration:none;border-bottom:4px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
+.cnt{font-size:13px;font-weight:600;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:0 7px}
+.vtop{padding-top:8px}
+@media(max-width:400px){.tabs a{padding:0 10px}}
+.ixf{max-width:420px;margin:6px 0 10px}
+.lf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.lf button{min-height:40px;padding:4px 10px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.lf button[aria-pressed=true]{border:3px solid var(--ink);padding:2.5px 8.5px}
 .foot{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 .tip{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
 .tip p{margin:0;max-width:60ch}
@@ -141,7 +152,8 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <section class="band"><div class="wrap">
 <h1>KL &amp; Selangor rail route finder</h1>
 <p class="lede">LRT, MRT, Monorail, KTM Komuter and ERL airport trains. Pick two stations to compare the fastest route, the one with fewest changes, and the cheapest fare.</p>
-<div class="grid">
+<nav class="tabs" aria-label="Sections"><a href="#planner" data-v="planner">Routes</a><a href="#interchanges" data-v="interchanges">Interchanges <span class="cnt" id="ixcnt"></span></a><a href="#lines" data-v="lines">Lines</a></nav>
+<div class="grid" data-view="planner">
 <div>
 <form class="panel" id="frm" autocomplete="off">
 <div class="row fld"><div><label for="from">From</label><input type="text" id="from" list="stl" placeholder="Type a station"></div><button type="button" class="swap" id="swap" aria-label="Swap from and to">⇅</button></div>
@@ -157,19 +169,22 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <datalist id="stl"></datalist>
 </div></section>
 
-<section class="band" style="background:var(--panel)"><div class="wrap">
+<section class="band vtop" data-view="interchanges" hidden><div class="wrap">
 <h2>Interchanges: where lines meet</h2>
 <p class="lede">A <span class="pd">paid link</span> lets you change without tapping out, so one Rapid KL fare covers the whole trip. A <span class="np">walk outside</span> means tapping out, walking, and starting a new fare.</p>
+<div class="ixf"><label for="ixq">Find a station</label><input type="text" id="ixq" placeholder="e.g. KL Sentral" autocomplete="off"></div>
+<div class="lf" id="ixl" role="group" aria-label="Show interchanges on a line"></div>
+<p class="sm" id="ixn" role="status"></p>
 <div class="scroll"><table class="stack" id="ix"><thead><tr><th>Station</th><th>Lines</th><th>Connects to</th><th>Connection</th><th class="n">Walk</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band vtop" data-view="lines" hidden><div class="wrap">
 <h2>Lines and stations</h2>
 <p class="lede">Bold stations are interchanges. Tap any station to use it: the first tap fills From, the next fills To.</p>
 <div class="lines" id="lines"></div>
 </div></section>
 
-<section class="band" style="background:var(--panel)"><div class="wrap">
+<section class="band" style="background:var(--panel)" data-view="planner"><div class="wrap">
 <h2>How fares and times are worked out</h2>
 <div class="notes">
 <p><strong>Rapid KL (LRT, MRT, Monorail)</strong> is charged by distance, about RM0.90 + RM0.12 per km, minimum RM1.00, capped near RM6.40, for cashless Touch 'n Go or bank card. Changing through a paid link keeps it one fare.</p>
@@ -180,7 +195,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <p><strong>Not covered</strong>: BRT Sunway, the LRT Shah Alam line, feeder buses. All fares and times are estimates for planning: check the Rapid KL, KTMB or KLIA Ekspres fare tables before you rely on an exact figure.</p>
 </div>
 </div></section>
-<section class="band" id="tipband" hidden><div class="wrap tip">
+<section class="band" id="tipband" data-view="planner" hidden><div class="wrap tip">
 <div><h2>Enjoying KL Rail?</h2><p>This app is free to use. If it saved you time or money, a tip of any amount keeps the routes and fares updated every week.</p></div>
 <form class="tipf" id="tipf" novalidate>
 <div class="amts" role="radiogroup" aria-label="Tip amount">
@@ -411,15 +426,30 @@ for(const x of XE){if(x.walk===0)continue;const k=x.a.s<=x.b.s?x.a.s+'§'+x.b.s:
 const lineSet=s=>[...new Set(byName.get(s).map(id=>N.get(id).l))];
 const rows=[...IX.values()].sort((p,q)=>p.a.localeCompare(q.a)||p.walk-q.walk);
 $('ix').tBodies[0].innerHTML=rows.map(g=>{const same=g.a===g.b;const side=same?[...g.la,...g.lb].filter((v,i,a)=>a.indexOf(v)===i):[...g.la];
-  return `<tr><td data-l="Station"><strong>${esc(g.a)}</strong></td><td data-l="Lines"><span>${(same?side:[...g.la]).map(badge).join(' ')}</span></td><td data-l="Connects to"><span>${same?'Same station':esc(g.b)+' '+[...g.lb].map(badge).join(' ')}</span></td>
+  const ls=[...g.la,...g.lb].join(' '),q=(g.a+' '+g.b).toLowerCase();
+  return `<tr data-q="${esc(q)}" data-ls="${ls}"><td data-l="Station"><strong>${esc(g.a)}</strong></td><td data-l="Lines"><span>${(same?side:[...g.la]).map(badge).join(' ')}</span></td><td data-l="Connects to"><span>${same?'Same station':esc(g.b)+' '+[...g.lb].map(badge).join(' ')}</span></td>
   <td data-l="Connection">${g.paid?'<span class="pd">Paid link</span>':'<span class="np">Walk outside</span>'}</td><td class="n" data-l="Walk">${g.walk} min</td></tr>`}).join('');
 
+$('ixcnt').textContent=rows.length;
+let ixLine='';
+$('ixl').innerHTML=`<button type="button" data-l="" aria-pressed="true">All lines</button>`+LINES.map(l=>`<button type="button" data-l="${l.id}" aria-pressed="false" title="${esc(l.n)}">${badge(l.id)}</button>`).join('');
+const ixFilter=()=>{const q=$('ixq').value.trim().toLowerCase();let n=0;
+  for(const tr of $('ix').tBodies[0].rows){const ok=(!q||tr.dataset.q.includes(q))&&(!ixLine||tr.dataset.ls.split(' ').includes(ixLine));tr.hidden=!ok;if(ok)n++}
+  $('ixn').textContent=n===rows.length?`${n} connections`:n?`${n} of ${rows.length} connections`+(ixLine?` on ${LN[ixLine].n}`:''):'No interchanges match.'};
+$('ixq').addEventListener('input',ixFilter);
+$('ixl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ixLine=b.dataset.l;$('ixl').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));ixFilter()});
+ixFilter();
+const VIEWS=['planner','interchanges','lines'];
+const show=()=>{const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'planner';
+  document.querySelectorAll('[data-view]').forEach(el=>{el.hidden=el.dataset.view!==v||(el.id==='tipband'&&!(PAY_URL||PAY_QR))});
+  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})};
+addEventListener('hashchange',show);
 const IXN=new Set();XE.forEach(x=>{IXN.add(x.a.s);IXN.add(x.b.s)});
 $('lines').innerHTML=LINES.map(l=>`<div class="ln" style="--c:${l.c}"><h3>${badge(l.id)} ${esc(l.n)}</h3><div class="dt">${l.st.length} stations · ${esc(l.st[0])} to ${esc(l.st.at(-1))} · every ~${l.hw} min</div>
   <div class="chips">${l.st.map(s=>`<button type="button" class="${IXN.has(s)?'ix':''}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`).join('');
 let nextTo=false;
 $('lines').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;$(nextTo?'to':'from').value=b.dataset.s;nextTo=!nextTo;run();
-  window.scrollTo({top:0,behavior:'smooth'})});
+  if(location.hash!=='#planner')location.hash='planner';window.scrollTo({top:0,behavior:'smooth'})});
 
 if(PAY_URL||PAY_QR){
   $('tipband').hidden=false;let tip=5;
@@ -442,7 +472,7 @@ if(PAY_URL||PAY_QR){
 {const [y,m,d]=DATA_CHECKED.split('-').map(Number);$('chk').textContent=new Date(y,m-1,d).toLocaleDateString('en-MY',{day:'numeric',month:'long',year:'numeric'})}
 let saved=null;try{saved=JSON.parse(localStorage.getItem('klrail'))}catch(e){}
 $('from').value=saved?.f||'Gombak';$('to').value=saved?.t||'KLIA Terminal 1';$('my50').checked=!!saved?.my50;
-run();
+show();run();
 }
 </script>
 </body>

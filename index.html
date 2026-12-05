@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KL Rail Route Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday travel tool: quick, exact, calm
+   IDEA a Klang Valley transit map and platform sign: line colours, codes, stop dots
+   PICTURE the chosen route drawn as a vertical strip map with coloured legs, stops and interchange walks
+   COLOUR white ground, black ink, the nine official line colours as the only colour
+   TYPE Hanken Grotesk 800 for titles and figures, Hanken Grotesk for text
+   LAYOUT laptop: planner + option cards left, strip map right; phone: title, planner, options, map */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5b6470,#9aa4b2);--line:light-dark(#e3e6ea,#262c35);--panel:light-dark(#f5f6f8,#161b22);--sel:light-dark(#111418,#eef1f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.rib{display:flex;height:10px}.rib i{flex:1}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:800;text-wrap:balance}
+h2{font-size:26px;line-height:1.1;letter-spacing:-.01em;margin:0 0 12px;font-weight:800}
+p{margin:0 0 10px}
+.lede{color:var(--mute);max-width:66ch}
+.grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:28px;align-items:start;margin-top:18px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px;align-items:end}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px}
+input[type=text]:focus{outline:3px solid #1964b7;outline-offset:1px}
+input.bad{border-color:#d50032}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #1964b7;outline-offset:2px}
+.swap{height:46px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;font-size:20px}
+.swap:hover{border-color:var(--mute)}
+.row{margin-bottom:12px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:400;font-size:15px;min-height:44px;margin:4px 0 0}
+.chk input{width:20px;height:20px;accent-color:#047940}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pre button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 12px;font-size:14px;min-height:40px}
+.pre button:hover{border-color:var(--mute)}
+.msg{color:#d50032;font-weight:600;font-size:14px;min-height:0}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;display:grid;gap:6px}
+.opt:hover{border-color:var(--mute)}
+.opt[aria-pressed=true]{border:3px solid var(--sel);padding:10.5px 12.5px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--line)}
+.tag.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.figs{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+.big{font-size:26px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.sm{font-size:14px;color:var(--mute);white-space:nowrap}
+.strip{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px}
+.strip i{display:block;min-width:4px}
+.strip i.w{background:repeating-linear-gradient(90deg,var(--mute) 0 3px,transparent 3px 6px)}
+.b{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:22px;padding:0 6px;border-radius:5px;font-size:12px;font-weight:800;color:#fff;letter-spacing:.02em;vertical-align:2px;white-space:nowrap}
+.b.dk{color:#111}
+.map{border:1px solid var(--line);border-radius:14px;padding:18px clamp(14px,2.5vw,28px)}
+.sum{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:8px}
+.sum .big{font-size:clamp(30px,4vw,42px)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:6px 0 6px 46px}
+.tl li.s::before,.tl li.m::before{content:"";position:absolute;left:15px;top:0;bottom:0;width:10px;background:var(--c)}
+.tl li.s.first::before{top:50%}.tl li.s.last::before{bottom:50%}
+.tl li.s::after{content:"";position:absolute;left:8px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;background:var(--bg);border:5px solid var(--c)}
+.tl .nm{font-size:20px;font-weight:800;line-height:1.2}
+.tl .dt{font-size:14px;color:var(--mute)}
+.tl li.m{padding-block:4px}
+.tl li.m summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px;display:flex;align-items:center}
+.tl li.m ol li{padding:1px 0;animation:none}
+.tl li.m ol{margin:4px 0 6px;padding-left:18px;font-size:14px;columns:2;column-gap:24px}
+@media(max-width:520px){.tl li.m ol{columns:1}}
+.tl li.x{padding-block:14px}
+.tl li.x::before{content:"";position:absolute;left:18px;top:0;bottom:0;border-left:4px dotted var(--mute)}
+.xb{display:inline-block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}
+.xb strong{font-weight:800}
+.pd{color:#047940;font-weight:600}.np{color:#b5541a;font-weight:600}
+:root[data-theme=dark] .pd{color:#4cc38a}:root[data-theme=dark] .np{color:#f0a060}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pd{color:#4cc38a}:root:not([data-theme=light]) .np{color:#f0a060}}
+.fare{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.ln{border:1px solid var(--line);border-top:8px solid var(--c);border-radius:12px;padding:12px 14px}
+.ln h3{margin:0 0 2px;font-size:18px;line-height:1.2}
+.ln .dt{font-size:13px;color:var(--mute);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:3px 7px;font-size:13px;min-height:30px}
+.chips button:hover{border-color:var(--c)}
+.chips button.ix{font-weight:800}
+.notes{columns:2 340px;column-gap:32px;font-size:15px}
+.notes p{break-inside:avoid}
+.foot{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
+@media(prefers-reduced-motion:no-preference){.tl{animation:in .3s ease}@keyframes in{from{opacity:.4}}}
+</style>
+</head>
+<body>
+<div class="rib" id="rib" aria-hidden="true"></div>
+<section class="band"><div class="wrap">
+<h1>KL &amp; Selangor rail route finder</h1>
+<p class="lede">LRT, MRT, Monorail, KTM Komuter and ERL airport trains. Pick two stations to compare the fastest route, the one with fewest changes, and the cheapest fare.</p>
+<div class="grid">
+<div>
+<form class="panel" id="frm" autocomplete="off">
+<div class="row fld"><div><label for="from">From</label><input type="text" id="from" list="stl" placeholder="Type a station"></div><button type="button" class="swap" id="swap" aria-label="Swap from and to">⇅</button></div>
+<div class="row"><label for="to">To</label><input type="text" id="to" list="stl" placeholder="Type a station"></div>
+<label class="chk"><input type="checkbox" id="my50"> I have a My50 pass (Rapid KL rail free)</label>
+<div class="msg" id="msg" role="status"></div>
+<div class="pre" id="pre"></div>
+</form>
+<div class="opts" id="opts" aria-label="Route options"></div>
+</div>
+<div class="map" id="map" aria-live="polite"></div>
+</div>
+<datalist id="stl"></datalist>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+<h2>Interchanges: where lines meet</h2>
+<p class="lede">A <span class="pd">paid link</span> lets you change without tapping out, so one Rapid KL fare covers the whole trip. A <span class="np">walk outside</span> means tapping out, walking, and starting a new fare.</p>
+<div class="scroll"><table class="stack" id="ix"><thead><tr><th>Station</th><th>Lines</th><th>Connects to</th><th>Connection</th><th class="n">Walk</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Lines and stations</h2>
+<p class="lede">Bold stations are interchanges. Tap any station to use it: the first tap fills From, the next fills To.</p>
+<div class="lines" id="lines"></div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+<h2>How fares and times are worked out</h2>
+<div class="notes">
+<p><strong>Rapid KL (LRT, MRT, Monorail)</strong> is charged by distance, about RM0.90 + RM0.12 per km, minimum RM1.00, capped near RM6.40, for cashless Touch 'n Go or bank card. Changing through a paid link keeps it one fare.</p>
+<p><strong>KTM Komuter</strong> is a separate fare, about RM0.80 + RM0.12 per km. Every move between KTM and Rapid KL means tapping out and paying again.</p>
+<p><strong>ERL</strong>: KLIA Ekspres and KLIA Transit cost about RM55 from KL Sentral to either airport terminal. From Putrajaya Sentral it is far less (about RM9.40), which is why the cheapest airport route often takes the MRT Putrajaya line south first.</p>
+<p><strong>My50</strong> is a RM50, 30-day unlimited pass for Rapid KL trains and buses (Malaysians). It does not cover KTM or ERL.</p>
+<p><strong>Times</strong> include riding, walking between platforms, and an average wait of half the usual gap between trains (LRT about 4 to 5 min, MRT 5 to 6, Monorail 6, KTM about 20, KLIA Transit 30). Peak hours are quicker, late nights slower.</p>
+<p><strong>Not covered</strong>: BRT Sunway, the LRT Shah Alam line, feeder buses. All fares and times are estimates for planning: check the Rapid KL, KTMB or KLIA Ekspres fare tables before you rely on an exact figure.</p>
+</div>
+</div></section>
+<footer class="band foot"><div class="wrap">Station lists follow the Klang Valley Integrated Transit Map. Fare and time figures are modelled estimates, not official prices.</div></footer>
+
+<script>
+{
+const LINES=[
+{id:'KJ',n:'LRT Kelana Jaya',c:'#d50032',sys:'rapid',sp:.8,hw:4,km:1.27,st:["Gombak","Taman Melati","Wangsa Maju","Sri Rampai","Setiawangsa","Jelatek","Dato' Keramat","Damai","Ampang Park","KLCC","Kampung Baru","Dang Wangi","Masjid Jamek","Pasar Seni","KL Sentral","Bangsar","Abdullah Hukum","Kerinchi","Universiti","Taman Jaya","Asia Jaya","Taman Paramount","Taman Bahagia","Kelana Jaya","Lembah Subang","Ara Damansara","Glenmarie","Subang Jaya","SS 15","SS 18","USJ 7","Taipan","Wawasan","USJ 21","Alam Megah","Subang Alam","Putra Heights"]},
+{id:'AG',n:'LRT Ampang',c:'#e57200',sys:'rapid',sp:.65,hw:5,km:1.2,st:["Sentul Timur","Sentul","Titiwangsa","PWTC","Sultan Ismail","Bandaraya","Masjid Jamek","Plaza Rakyat","Hang Tuah","Pudu","Chan Sow Lin","Miharja","Maluri","Pandan Jaya","Pandan Indah","Cempaka","Cahaya","Ampang"]},
+{id:'SP',n:'LRT Sri Petaling',c:'#76232f',sys:'rapid',sp:.65,hw:5,km:1.3,st:["Sentul Timur","Sentul","Titiwangsa","PWTC","Sultan Ismail","Bandaraya","Masjid Jamek","Plaza Rakyat","Hang Tuah","Pudu","Chan Sow Lin","Cheras","Salak Selatan","Bandar Tun Razak","Bandar Tasik Selatan","Sungai Besi","Bukit Jalil","Sri Petaling","Awan Besar","Muhibbah","Alam Sutera","Kinrara BK5","IOI Puchong Jaya","Pusat Bandar Puchong","Taman Perindustrian Puchong","Bandar Puteri","Puchong Perdana","Puchong Prima","Putra Heights"]},
+{id:'MR',n:'KL Monorail',c:'#84bd00',dk:1,sys:'rapid',sp:.45,hw:6,km:.86,st:["KL Sentral","Tun Sambanthan","Maharajalela","Hang Tuah","Imbi","Bukit Bintang","Raja Chulan","Bukit Nanas","Medan Tuanku","Chow Kit","Titiwangsa"]},
+{id:'KG',n:'MRT Kajang',c:'#047940',sys:'rapid',sp:.85,hw:5,km:1.65,st:["Kwasa Damansara","Kwasa Sentral","Kota Damansara","Surian","Mutiara Damansara","Bandar Utama","TTDI","Phileo Damansara","Pusat Bandar Damansara","Semantan","Muzium Negara","Pasar Seni","Merdeka","Bukit Bintang","Tun Razak Exchange","Cochrane","Maluri","Taman Pertama","Taman Midah","Taman Mutiara","Taman Connaught","Taman Suntex","Sri Raya","Bandar Tun Hussein Onn","Batu 11 Cheras","Bukit Dukung","Sungai Jernih","Stadium Kajang","Kajang"]},
+{id:'PY',n:'MRT Putrajaya',c:'#ffcd00',dk:1,sys:'rapid',sp:.85,hw:6,km:1.65,st:["Kwasa Damansara","Kampung Selamat","Sungai Buloh","Damansara Damai","Sri Damansara Barat","Sri Damansara Sentral","Sri Damansara Timur","Metro Prima","Kepong Baru","Jinjang","Sri Delima","Kampung Batu","Kentonmen","Jalan Ipoh","Sentul Barat","Titiwangsa","Hospital Kuala Lumpur","Raja Uda","Ampang Park","Persiaran KLCC","Conlay","Tun Razak Exchange","Chan Sow Lin","Kuchai","Taman Naga Emas","Sungai Besi","Serdang Raya Utara","Serdang Raya Selatan","Serdang Jaya","UPM","Taman Equine","Putra Permai","16 Sierra","Cyberjaya Utara","Cyberjaya City Centre","Putrajaya Sentral"]},
+{id:'KB',n:'KTM Batu Caves – Pulau Sebang',c:'#1964b7',sys:'ktm',sp:.75,hw:20,hops:[2,2,1.5,2,2.5,1.2,1.6,1.5,2,1.5,2.5,2,6,10,2,4,3,6,4,7,7,5,4,4,14,15],st:["Batu Caves","Taman Wahyu","Kampung Batu","Batu Kentonmen","Sentul (KTM)","Putra","Bank Negara","Kuala Lumpur","KL Sentral","Mid Valley","Seputeh","Salak Selatan (KTM)","Bandar Tasik Selatan","Serdang","Kajang","Kajang 2","UKM","Bangi","Batang Benar","Nilai","Labu","Tiroi","Seremban","Senawang","Sungai Gadut","Rembau","Pulau Sebang/Tampin"]},
+{id:'KA',n:'KTM Tanjung Malim – Pelabuhan Klang',c:'#dc241f',sys:'ktm',sp:.75,hw:20,hops:[22,6,6,6,8,6,6,5,2,3,4,1.2,1.6,1.5,2.5,1.5,1.5,2,2.5,1.5,2,1.5,1.5,3.5,3,3,2.5,2.5,1.5,2,2.5,2,2.5],st:["Tanjung Malim","Kuala Kubu Bharu","Rasa","Batang Kali","Serendah","Rawang","Kuang","Sungai Buloh","Kepong Sentral","Kepong","Segambut","Putra","Bank Negara","Kuala Lumpur","KL Sentral","Abdullah Hukum","Angkasapuri","Pantai Dalam","Petaling","Jalan Templer","Kampung Dato Harun","Seri Setia","Setia Jaya","Subang Jaya","Batu Tiga","Shah Alam","Padang Jawa","Bukit Badak","Klang","Teluk Pulai","Teluk Gadong","Kampung Raja Uda","Jalan Kastam","Pelabuhan Klang"]},
+{id:'KE',n:'KLIA Ekspres',c:'#6b2c91',sys:'erl',sp:2,hw:15,hops:[57,2],st:["KL Sentral","KLIA Terminal 1","KLIA Terminal 2"]},
+{id:'KT',n:'KLIA Transit',c:'#0097a9',sys:'erl',sp:1.6,hw:30,hops:[9.5,20,13,14,2],st:["KL Sentral","Bandar Tasik Selatan","Putrajaya Sentral","Salak Tinggi","KLIA Terminal 1","KLIA Terminal 2"]}
+];
+const LN={};LINES.forEach(l=>LN[l.id]=l);
+// same-station overrides: [station, lines A, lines B, walk min, paid link]
+const SAME=[
+["Titiwangsa","AG SP","MR",5,false],["Titiwangsa","PY","AG SP MR",5,false],["Bukit Bintang","KG","MR",5,false],["Hang Tuah","AG SP","MR",4,true],
+["Ampang Park","KJ","PY",5,true],["Masjid Jamek","KJ","AG SP",4,true],["Pasar Seni","KJ","KG",4,true],["Chan Sow Lin","AG SP","PY",4,true],
+["Sungai Besi","SP","PY",4,true],["Tun Razak Exchange","KG","PY",2,true],["Kwasa Damansara","KG","PY",2,true],["Maluri","AG","KG",5,true],["Putra Heights","KJ","SP",2,true],
+["KL Sentral","MR","KJ KB KA KE KT",8,false],["KL Sentral","KJ","KB KA KE KT",4,false],["KL Sentral","KB KA","KE KT",5,false],
+["Bandar Tasik Selatan","SP","KB KT",5,false],["Bandar Tasik Selatan","KB","KT",4,false],["Putrajaya Sentral","PY","KT",6,false]];
+// walking links between differently named stations
+const LINK=[["Merdeka","KG","Plaza Rakyat","AG SP",7],["Muzium Negara","KG","KL Sentral","KJ KB KA KE KT MR",8],["Bandaraya","AG SP","Bank Negara","KB KA",6],
+["Pasar Seni","KJ KG","Kuala Lumpur","KB KA",7],["PWTC","AG SP","Putra","KB KA",6],["Dang Wangi","KJ","Bukit Nanas","MR",5],["Sentul","AG SP","Sentul (KTM)","KB",10],
+["Kentonmen","PY","Batu Kentonmen","KB",7],["KLCC","KJ","Persiaran KLCC","PY",8]];
+
+const N=new Map(),adj=new Map(),byName=new Map(),XE=[];
+const nid=(s,l)=>s+'|'+l;
+const addE=(a,e)=>adj.get(a).push(e);
+for(const l of LINES){
+  l.st.forEach(s=>{const id=nid(s,l.id);N.set(id,{s,l:l.id});adj.set(id,[]);if(!byName.has(s))byName.set(s,[]);byName.get(s).push(id)});
+  for(let i=0;i<l.st.length-1;i++){
+    const km=l.hops?l.hops[i]??l.km:l.km,t=.5+km/l.sp,a=nid(l.st[i],l.id),b=nid(l.st[i+1],l.id);
+    addE(a,{to:b,t,km,l:l.id});addE(b,{to:a,t,km,l:l.id});
+  }
+}
+const has=(g,l)=>g.split(' ').includes(l);
+function xfer(a,b,walk,paid){
+  const na=N.get(a),nb=N.get(b);
+  addE(a,{to:b,x:1,walk,wait:LN[nb.l].hw/2,t:walk+LN[nb.l].hw/2,paid});
+  addE(b,{to:a,x:1,walk,wait:LN[na.l].hw/2,t:walk+LN[na.l].hw/2,paid});
+  XE.push({a:na,b:nb,walk,paid});
+}
+for(const [s,ids] of byName){
+  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+    const A=N.get(ids[i]),B=N.get(ids[j]),sa=LN[A.l].sys,sb=LN[B.l].sys;
+    let walk,paid;
+    if((A.l==='AG'&&B.l==='SP')||(A.l==='SP'&&B.l==='AG')){walk=0;paid=true}
+    else if(sa===sb&&sa!=='rapid'){walk=sa==='ktm'?1:2;paid=true}
+    else if(sa==='rapid'&&sb==='rapid'){walk=3;paid=true}
+    else{walk=5;paid=false}
+    const o=SAME.find(r=>r[0]===s&&((has(r[1],A.l)&&has(r[2],B.l))||(has(r[1],B.l)&&has(r[2],A.l))));
+    if(o){walk=o[3];paid=o[4]}
+    xfer(ids[i],ids[j],walk,paid);
+  }
+}
+for(const [s1,g1,s2,g2,w] of LINK)for(const a of byName.get(s1))for(const b of byName.get(s2))
+  if(has(g1,N.get(a).l)&&has(g2,N.get(b).l))xfer(a,b,w,false);
+
+const NAMES=[...byName.keys()].sort((a,b)=>a.localeCompare(b));
+const r10=x=>Math.round(x*10)/10;
+const AIR=['KLIA Terminal 1','KLIA Terminal 2'],AIRF={'KL Sentral':55,'Bandar Tasik Selatan':50,'Putrajaya Sentral':9.4,'Salak Tinggi':6.2};
+function segFare(sys,km,a,b,my50){
+  if(sys==='rapid')return my50?0:r10(Math.min(6.4,Math.max(1,.9+.12*km)));
+  if(sys==='ktm')return r10(Math.min(15,Math.max(1,.8+.12*km)));
+  const ia=AIR.includes(a),ib=AIR.includes(b);
+  if(ia&&ib)return 2;if(ia)return AIRF[b]??r10(1+.45*km);if(ib)return AIRF[a]??r10(1+.45*km);
+  return r10(1+.45*km);
+}
+const rate=l=>({KE:.95,KT:.5})[l]??.12;
+
+function dij(o,d,{pen=0,lam=0,ban=new Set()}){
+  const dist=new Map(),prev=new Map(),done=new Set(),q=[];
+  for(const id of byName.get(o)){const n=N.get(id);if(ban.has(n.l))continue;dist.set(id,LN[n.l].hw/2);q.push(id)}
+  while(q.length){
+    let bi=0;for(let i=1;i<q.length;i++)if(dist.get(q[i])<dist.get(q[bi]))bi=i;
+    const u=q.splice(bi,1)[0];if(done.has(u))continue;done.add(u);
+    if(N.get(u).s===d){const es=[];let v=u;while(prev.has(v)){const p=prev.get(v);es.unshift(p);v=p.u}return {start:v,es}}
+    for(const e of adj.get(u)){
+      if(done.has(e.to)||ban.has(N.get(e.to).l))continue;
+      const w=e.t+(e.x?pen+(e.paid?0:lam):lam*e.km*rate(e.l)),nd=dist.get(u)+w;
+      if(nd<(dist.get(e.to)??Infinity)){dist.set(e.to,nd);prev.set(e.to,{u,e});q.push(e.to)}
+    }
+  }
+  return null;
+}
+function evaluate(p,my50){
+  const parts=[];let leg=null,xf=null;
+  for(const {u,e} of p.es){
+    if(e.x){leg=null;if(!xf){xf={k:'x',from:N.get(u).s,walk:0,paid:true};parts.push(xf)}xf.walk+=e.walk;xf.paid=xf.paid&&e.paid;xf.to=N.get(e.to).s}
+    else{if(!leg||leg.l!==e.l){xf=null;leg={k:'r',l:e.l,stops:[N.get(u).s],km:0,t:0,dir:0};parts.push(leg)}
+      const L=LN[e.l],ia=L.st.indexOf(N.get(u).s),ib=L.st.indexOf(N.get(e.to).s);leg.dir=ib>ia?1:-1;
+      leg.stops.push(N.get(e.to).s);leg.km+=e.km;leg.t+=e.t}
+  }
+  const legs=parts.filter(x=>x.k==='r');
+  let ride=0,walk=0,wait=0;legs.forEach(l=>{ride+=l.t;wait+=LN[l.l].hw/2});parts.forEach(x=>{if(x.k==='x')walk+=x.walk});
+  const segs=[];let cur=null,gap=null;
+  for(const x of parts){
+    if(x.k==='x'){gap=x;continue}
+    const sys=LN[x.l].sys;
+    if(cur&&cur.sys===sys&&(!gap||gap.paid)){cur.km+=x.km;cur.to=x.stops.at(-1);cur.lines.push(x.l)}
+    else{cur={sys,km:x.km,from:x.stops[0],to:x.stops.at(-1),lines:[x.l]};segs.push(cur)}
+    gap=null;
+  }
+  segs.forEach(s=>s.fare=segFare(s.sys,s.km,s.from,s.to,my50));
+  const fare=r10(segs.reduce((a,s)=>a+s.fare,0));
+  return {parts,legs,segs,fare,ride,walk,wait,time:Math.round(ride+walk+wait),x:Math.max(0,legs.length-1),
+    sig:legs.map(l=>l.l+l.stops[0]+'>'+l.stops.at(-1)).join('|')};
+}
+function plan(o,d,my50){
+  const cands=new Map(),add=p=>{if(!p)return;const r=evaluate(p,my50);if(!cands.has(r.sig))cands.set(r.sig,r)};
+  for(const pen of [0,8,30])for(const lam of [0,4,15])add(dij(o,d,{pen,lam}));
+  const base=[...cands.values()];
+  const used=new Set();base.forEach(r=>r.legs.forEach(l=>used.add(l.l)));
+  for(const l of used)for(const lam of [0,15])add(dij(o,d,{pen:4,lam,ban:new Set([l])}));
+  add(dij(o,d,{pen:4,ban:new Set(['KE'])}));add(dij(o,d,{pen:4,ban:new Set(['KB','KA'])}));
+  let all=[...cands.values()];
+  const dom=(b,a)=>b.time<=a.time&&b.fare<=a.fare&&b.x<=a.x&&(b.time<a.time||b.fare<a.fare||b.x<a.x);
+  const fast=[...all].sort((a,b)=>a.time-b.time||a.fare-b.fare)[0];
+  const few=[...all].sort((a,b)=>a.x-b.x||a.time-b.time)[0];
+  const cheap=[...all].sort((a,b)=>a.fare-b.fare||a.time-b.time)[0];
+  let keep=all.filter(a=>!all.some(b=>b!==a&&dom(b,a)));
+  keep=keep.filter(a=>a===fast||a===few||a===cheap||!keep.some(b=>b!==a&&Math.abs(b.time-a.time)<=2&&b.fare<=a.fare&&b.x<=a.x));
+  [fast,few,cheap].forEach(r=>{if(!keep.includes(r))keep.push(r)});
+  keep.sort((a,b)=>a.time-b.time);keep=keep.slice(0,5);
+  keep.forEach(r=>r.tags=[r===fast&&'Fastest',r===few&&'Fewest changes',r===cheap&&'Cheapest'].filter(Boolean));
+  return keep;
+}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const badge=id=>`<span class="b${LN[id].dk?' dk':''}" style="background:${LN[id].c}" title="${esc(LN[id].n)}">${id}</span>`;
+const hm=m=>m<60?`${m} min`:`${Math.floor(m/60)} h ${m%60} min`;
+const rm=f=>f===0?'RM 0.00':`RM ${f.toFixed(2)}`;
+$('rib').innerHTML=LINES.map(l=>`<i style="background:${l.c}"></i>`).join('');
+$('stl').innerHTML=NAMES.map(n=>`<option value="${esc(n)}">`).join('');
+const find=v=>{v=v.trim().toLowerCase();return NAMES.find(n=>n.toLowerCase()===v)||null};
+
+let opts=[],sel=0,lastKey='';
+function run(){
+  const fi=$('from'),ti=$('to'),o=find(fi.value),d=find(ti.value),my50=$('my50').checked;
+  fi.classList.toggle('bad',!!fi.value&&!o);ti.classList.toggle('bad',!!ti.value&&!d);
+  try{localStorage.setItem('klrail',JSON.stringify({f:fi.value,t:ti.value,my50}))}catch(e){}
+  $('msg').textContent='';
+  if(!o||!d){lastKey='';$('opts').innerHTML='';$('map').innerHTML=`<p class="lede">${(fi.value&&!o)||(ti.value&&!d)?'Pick a station name from the list.':'Choose where you start and where you are going.'}</p>`;return}
+  if(o===d){lastKey='';$('msg').textContent='From and To are the same station.';$('opts').innerHTML='';$('map').innerHTML='';return}
+  const key=o+'§'+d+'§'+my50;if(key===lastKey&&opts.length)return;lastKey=key;
+  opts=plan(o,d,my50);sel=0;
+  if(!opts.length){$('map').innerHTML='<p>No rail route found.</p>';return}
+  drawOpts();drawMap();
+}
+function strip(r){const T=r.parts.reduce((a,x)=>a+(x.k==='r'?x.t:x.walk),0)||1;
+  return `<div class="strip" aria-hidden="true">${r.parts.map(x=>x.k==='r'?`<i style="flex:${x.t/T};background:${LN[x.l].c}"></i>`:`<i class="w" style="flex:${Math.max(x.walk,1)/T}"></i>`).join('')}</div>`}
+function drawOpts(){
+  $('opts').innerHTML=opts.map((r,i)=>`<button class="opt" data-i="${i}" aria-pressed="${i===sel}">
+    <span class="tags">${r.tags.map(t=>`<span class="tag on">${t}</span>`).join('')}${r.tags.length?'':'<span class="tag">Alternative</span>'}</span>
+    <span class="figs"><span class="big">${hm(r.time)}</span><span class="big">${rm(r.fare)}</span><span class="sm">${r.x===0?'No changes':r.x+(r.x>1?' changes':' change')}</span></span>
+    ${strip(r)}<span class="sm">${r.legs.map(l=>badge(l.l)).join(' ')}</span></button>`).join('');
+}
+function drawMap(){
+  const r=opts[sel];let h=`<div class="sum"><span class="big">${hm(r.time)}</span><span class="big">${rm(r.fare)}</span>
+    <span class="sm">${Math.round(r.ride)} min riding, ~${Math.round(r.wait)} waiting, ${Math.round(r.walk)} walking</span><span class="sm">${r.legs.reduce((a,l)=>a+l.stops.length-1,0)} stops</span></div><ol class="tl">`;
+  r.parts.forEach((x,i)=>{
+    if(x.k==='x'){
+      const sameName=x.from===x.to;
+      h+=`<li class="x"><span class="xb">${x.walk===0?'Change trains on the same platform':sameName?`Change at <strong>${esc(x.from)}</strong>, ${x.walk} min walk`:`Walk ${x.walk} min from <strong>${esc(x.from)}</strong> to <strong>${esc(x.to)}</strong>`}
+        · ${x.paid?'<span class="pd">paid link, no new fare</span>':'<span class="np">tap out, new fare</span>'}</span></li>`;return}
+    const L=LN[x.l],term=x.dir>0?L.st.at(-1):L.st[0],c=`style="--c:${L.c}"`,mid=x.stops.slice(1,-1);
+    h+=`<li class="s first" ${c}><div class="nm">${esc(x.stops[0])}</div><div class="dt">${badge(x.l)} ${esc(L.n)} towards ${esc(term)} · every ~${L.hw} min</div></li>`;
+    if(mid.length)h+=`<li class="m" ${c}><details${mid.length<=4?' open':''}><summary>${mid.length} stop${mid.length>1?'s':''} in between · ${Math.round(x.t)} min ride</summary><ol>${mid.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></details></li>`;
+    else h+=`<li class="m" ${c}><span class="dt">${Math.round(x.t)} min ride</span></li>`;
+    h+=`<li class="s last" ${c}><div class="nm">${esc(x.stops.at(-1))}</div><div class="dt">${r.parts.slice(i+1).some(p=>p.k==='r')?'Get off':'Arrive'}</div></li>`;
+  });
+  h+=`</ol><div class="fare"><h3 style="margin:0 0 6px;font-size:18px">Fare breakdown</h3><div class="scroll"><table><thead><tr><th>Ticket</th><th>Journey</th><th class="n">Distance</th><th class="n">Fare</th></tr></thead><tbody>
+    ${r.segs.map(s=>`<tr><td>${s.lines.filter((l,i,a)=>a.indexOf(l)===i).map(badge).join(' ')} ${s.sys==='rapid'?'Rapid KL':s.sys==='ktm'?'KTM':'ERL'}</td><td>${esc(s.from)} → ${esc(s.to)}</td><td class="n">${Math.round(s.km)} km</td><td class="n">${rm(s.fare)}${s.sys==='rapid'&&$('my50').checked?' (My50)':''}</td></tr>`).join('')}
+    <tr><td colspan="3"><strong>Total, estimated</strong></td><td class="n"><strong>${rm(r.fare)}</strong></td></tr></tbody></table></div></div>`;
+  $('map').innerHTML=h;
+}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;sel=+b.dataset.i;drawOpts();drawMap();
+  if(innerWidth<860)$('map').scrollIntoView({behavior:'smooth',block:'start'})});
+['from','to'].forEach(id=>{$(id).addEventListener('change',run);$(id).addEventListener('input',()=>{if(find($(id).value))run()})});
+$('my50').addEventListener('change',run);
+$('swap').addEventListener('click',()=>{const f=$('from').value;$('from').value=$('to').value;$('to').value=f;run()});
+$('frm').addEventListener('submit',e=>{e.preventDefault();run()});
+const PRE=[["Gombak","KLIA Terminal 1"],["KL Sentral","Batu Caves"],["Klang","KLCC"],["Putrajaya Sentral","Bukit Bintang"],["Kajang","Subang Jaya"]];
+$('pre').innerHTML=PRE.map(([a,b])=>`<button type="button" data-a="${esc(a)}" data-b="${esc(b)}">${esc(a)} → ${esc(b)}</button>`).join('');
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('from').value=b.dataset.a;$('to').value=b.dataset.b;run()});
+
+// interchange directory
+const IX=new Map();
+for(const x of XE){if(x.walk===0)continue;const k=x.a.s<=x.b.s?x.a.s+'§'+x.b.s:x.b.s+'§'+x.a.s;const[a,b]=k.split('§');
+  const key=k+'§'+x.paid+'§'+x.walk;if(!IX.has(key))IX.set(key,{a,b,paid:x.paid,walk:x.walk,la:new Set(),lb:new Set()});
+  const g=IX.get(key);[x.a,x.b].forEach(n=>(n.s===a?g.la:g.lb).add(n.l));}
+const lineSet=s=>[...new Set(byName.get(s).map(id=>N.get(id).l))];
+const rows=[...IX.values()].sort((p,q)=>p.a.localeCompare(q.a)||p.walk-q.walk);
+$('ix').tBodies[0].innerHTML=rows.map(g=>{const same=g.a===g.b;const side=same?[...g.la,...g.lb].filter((v,i,a)=>a.indexOf(v)===i):[...g.la];
+  return `<tr><td><strong>${esc(g.a)}</strong></td><td>${(same?side:[...g.la]).map(badge).join(' ')}</td><td>${same?'Same station':esc(g.b)+' '+[...g.lb].map(badge).join(' ')}</td>
+  <td>${g.paid?'<span class="pd">Paid link</span>':'<span class="np">Walk outside</span>'}</td><td class="n">${g.walk} min</td></tr>`}).join('');
+
+const IXN=new Set();XE.forEach(x=>{IXN.add(x.a.s);IXN.add(x.b.s)});
+$('lines').innerHTML=LINES.map(l=>`<div class="ln" style="--c:${l.c}"><h3>${badge(l.id)} ${esc(l.n)}</h3><div class="dt">${l.st.length} stations · ${esc(l.st[0])} to ${esc(l.st.at(-1))} · every ~${l.hw} min</div>
+  <div class="chips">${l.st.map(s=>`<button type="button" class="${IXN.has(s)?'ix':''}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`).join('');
+let nextTo=false;
+$('lines').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;$(nextTo?'to':'from').value=b.dataset.s;nextTo=!nextTo;run();
+  window.scrollTo({top:0,behavior:'smooth'})});
+
+let saved=null;try{saved=JSON.parse(localStorage.getItem('klrail'))}catch(e){}
+$('from').value=saved?.f||'Gombak';$('to').value=saved?.t||'KLIA Terminal 1';$('my50').checked=!!saved?.my50;
+run();
+}
+</script>
+</body>
+</html>

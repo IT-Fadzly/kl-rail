@@ -10,9 +10,10 @@ Pick two stations to compare:
 
 It also lists every interchange (paid link or walk outside the gates) and all stations by line.
 
-## Run
+## Open it
 
-Open `index.html` in a browser. There is no build step and nothing to install.
+- Live site: https://it-fadzly.github.io/kl-rail/ (GitHub Pages, from `main`)
+- Or open `index.html` in a browser. There is no build step and nothing to install.
 
 ## Caveats
 

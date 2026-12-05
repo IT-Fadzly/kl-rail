@@ -143,6 +143,30 @@ html:lang(ta) h2{line-height:1.3}
 .own:focus-within{outline:3px solid #1964b7;outline-offset:2px}
 .own input:focus{outline:none}
 [hidden]{display:none!important}
+.top{align-items:center;gap:10px;flex-wrap:wrap}
+.pwu{margin:0;font-size:14px;font-weight:700;color:var(--mute)}
+.pwb{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px;background:var(--bg)}
+.pwb span{flex:1 1 100%;font-weight:600}
+.pwb .pay{min-height:44px;padding:8px 16px}
+button.pay{border:0;font:inherit;cursor:pointer}
+.lnk{border:0;background:none;color:var(--mute);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px}
+dialog.pw{width:min(520px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;border:0;border-radius:18px;padding:20px;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog.pw::backdrop{background:rgba(10,15,25,.55)}
+.pw h2{margin:0 0 6px;font-size:24px;line-height:1.25;padding-inline-end:44px}
+.pw p{margin:0 0 12px}
+.pwx{position:absolute;inset-inline-end:10px;top:10px;margin:0}
+.pwx button{width:44px;height:44px;border:0;border-radius:10px;background:var(--panel);color:var(--ink);font-size:20px;cursor:pointer}
+.pwq{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:0 0 12px}
+.pwq img{width:180px;height:180px;object-fit:contain;background:#fff;border-radius:10px;padding:6px;border:1.5px solid var(--line)}
+.pw ol{margin:0 0 14px;padding-inline-start:22px;display:grid;gap:6px}
+.pay.wa{background:#0b6e4f;color:#fff;margin-bottom:18px}
+.pwf{border-top:1px solid var(--line);padding-top:14px}
+.pwf label{display:block;font-weight:700;margin-bottom:6px}
+.pwr{display:flex;gap:8px}
+.pwr input{flex:1;min-width:0;font:inherit;font-size:16px;min-height:48px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.pwr .pay{padding:10px 16px}
+#pwmsg{margin:8px 0 0;font-weight:700;min-height:1.4em}
+#pwmsg.bad{color:#b3261e}
 .tipf .sm{white-space:normal;margin:0}
 .qr{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
 .qr img{width:220px;height:220px;max-width:100%;object-fit:contain;background:#fff;border-radius:10px;padding:8px}
@@ -160,7 +184,8 @@ html:lang(ta) h2{line-height:1.3}
 <body>
 <div class="rib" id="rib" aria-hidden="true"></div>
 <section class="band"><div class="wrap">
-<div class="top"><select id="lang" aria-label="Language / Bahasa / 语言 / மொழி"></select></div>
+<div class="top"><p class="pwu" id="pwu" hidden></p><select id="lang" aria-label="Language / Bahasa / 语言 / மொழி"></select></div>
+<div class="pwb" id="pwb" hidden><span id="pwbt"></span><button type="button" class="pay" id="pwbb"></button><button type="button" class="lnk" id="pwbx"></button></div>
 <h1 data-t="title">KL &amp; Selangor rail route finder</h1>
 <p class="lede" data-t="lede">LRT, MRT, Monorail, KTM Komuter and ERL airport trains. Pick two stations to compare the fastest route, the one with fewest changes, and the cheapest fare.</p>
 <nav class="tabs" aria-label="Sections"><a href="#planner" data-v="planner"><span data-t="tab_routes">Routes</span></a><a href="#interchanges" data-v="interchanges"><span data-t="tab_ix">Interchanges</span> <span class="cnt" id="ixcnt"></span></a><a href="#lines" data-v="lines"><span data-t="tab_lines">Lines</span></a></nav>
@@ -231,6 +256,17 @@ html:lang(ta) h2{line-height:1.3}
 </div></section>
 <footer class="band foot"><div class="wrap"><span data-t="foot">Station lists follow the Klang Valley Integrated Transit Map. Fare and time figures are modelled estimates, not official prices. Routes and fares last checked against official sources:</span> <strong id="chk"></strong></div></footer>
 
+<dialog class="pw" id="pw" aria-labelledby="pwh">
+<form method="dialog" class="pwx"><button id="pwx">✕</button></form>
+<h2 id="pwh"></h2>
+<p id="pwp"></p>
+<div class="pwq" id="pwq"><img id="pwimg" alt="DuitNow QR" width="180" height="180"><div class="qra" id="pwamt"></div></div>
+<ol><li id="pws1"></li><li id="pws2"></li><li id="pws3"></li></ol>
+<a class="pay wa" id="pwwa" target="_blank" rel="noopener"></a>
+<form class="pwf" id="pwf" novalidate><label for="pwin" id="pwcl"></label>
+<div class="pwr"><input id="pwin" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="pay" id="pwgo"></button></div>
+<p id="pwmsg" role="status"></p></form>
+</dialog>
 <script src="i18n.js"></script>
 <script>
 {
@@ -243,10 +279,19 @@ const PAY_QR='tip-qr.png';
 const TIP_MIN=1,TIP_MAX=500;
 // Updated by the weekly data check (YYYY-MM-DD).
 const DATA_CHECKED='2026-12-05';
+// Paid languages: every language except FREE_LANGS needs an unlock code (LANG_PRICE for LANG_DAYS days).
+// The paywall stays off until both WA_NUMBER and UNLOCK_PUB are set.
+// WhatsApp number that receives payment receipts: digits only, with country code (e.g. '60123456789').
+const WA_NUMBER='';
+// Public key that checks unlock codes. Make codes in admin.html with the matching private key (never put that key here).
+const UNLOCK_PUB='BErsVZ+8h6ErmAv0i6pDubxzi7ITf211MEnlR0vMabvj1Ucs+Q0ddfehJ97ISfAFVH/s90TKlkn8JrZ3VZM0eCc=';
+const FREE_LANGS=['en','ms'],LANG_PRICE='RM 1',LANG_DAYS=30;
+const PAYWALL=!!(WA_NUMBER&&UNLOCK_PUB);
 const I18N=window.I18N;
 let LANG='en';
 const ARR=()=>I18N[LANG]._dir==='rtl'?'←':'→';
-const t=(k,v={})=>(I18N[LANG][k]??I18N.en[k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
+const tt=(L,k,v={})=>(I18N[L][k]??I18N.en[k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
+const t=(k,v)=>tt(LANG,k,v);
 const LINES=[
 {id:'KJ',n:'LRT Kelana Jaya',c:'#d50032',sys:'rapid',sp:.8,hw:4,km:1.27,st:["Gombak","Taman Melati","Wangsa Maju","Sri Rampai","Setiawangsa","Jelatek","Dato' Keramat","Damai","Ampang Park","KLCC","Kampung Baru","Dang Wangi","Masjid Jamek","Pasar Seni","KL Sentral","Bangsar","Abdullah Hukum","Kerinchi","Universiti","Taman Jaya","Asia Jaya","Taman Paramount","Taman Bahagia","Kelana Jaya","Lembah Subang","Ara Damansara","Glenmarie","Subang Jaya","SS 15","SS 18","USJ 7","Taipan","Wawasan","USJ 21","Alam Megah","Subang Alam","Putra Heights"]},
 {id:'AG',n:'LRT Ampang',c:'#e57200',sys:'rapid',sp:.65,hw:5,km:1.2,st:["Sentul Timur","Sentul","Titiwangsa","PWTC","Sultan Ismail","Bandaraya","Masjid Jamek","Plaza Rakyat","Hang Tuah","Pudu","Chan Sow Lin","Miharja","Maluri","Pandan Jaya","Pandan Indah","Cempaka","Cahaya","Ampang"]},
@@ -493,22 +538,79 @@ if(PAY_URL||PAY_QR){
 }
 const setDate=()=>{const [y,m,d]=DATA_CHECKED.split('-').map(Number);let s;try{s=new Date(y,m-1,d).toLocaleDateString(I18N[LANG]._loc,{day:'numeric',month:'long',year:'numeric'})}catch(e){s=DATA_CHECKED}$('chk').textContent=s};
 const FONTS={bn:'Noto Sans Bengali',th:'Noto Sans Thai',km:'Noto Sans Khmer',lo:'Noto Sans Lao',ar:'Noto Sans Arabic',ta:'Noto Sans Tamil'},fontsLoaded=new Set();
+const loadFont=f=>{if(fontsLoaded.has(f))return;fontsLoaded.add(f);const ln=document.createElement('link');ln.rel='stylesheet';ln.href=`https://fonts.googleapis.com/css2?family=${f.replace(/ /g,'+')}:wght@400;600;800&display=swap`;document.head.appendChild(ln)};
 const applyLang=()=>{const R=document.documentElement;R.lang=I18N[LANG]._html;R.dir=I18N[LANG]._dir||'ltr';
-  const f=FONTS[LANG];if(f){if(!fontsLoaded.has(f)){fontsLoaded.add(f);const ln=document.createElement('link');ln.rel='stylesheet';ln.href=`https://fonts.googleapis.com/css2?family=${f.replace(/ /g,'+')}:wght@400;600;800&display=swap`;document.head.appendChild(ln)}R.style.setProperty('--lf',`"${f}"`)}else R.style.removeProperty('--lf');
+  const f=FONTS[LANG];if(f){loadFont(f);R.style.setProperty('--lf',`"${f}"`)}else R.style.removeProperty('--lf');
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   document.querySelectorAll('[data-th]').forEach(e=>e.innerHTML=t(e.dataset.th));
   document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
   document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)));
-  setDate();renderPre();renderIx();renderIxl();ixFilter();renderLines();setTip();showTipErr();
+  setDate();pwState();renderPre();renderIx();renderIxl();ixFilter();renderLines();setTip();showTipErr();
   if(opts.length&&lastKey){drawOpts();drawMap()}else run()};
+// ---- Paid languages ----
+// Unlock code = base32 of [version 1][expiry day since 2020-01-01, 2 bytes][3 random bytes] + ECDSA P-256 signature (64 bytes).
+const B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',D0=Date.UTC(2020,0,1),DAY=864e5;
+const b32d=s=>{let bits=0,val=0;const out=[];for(const c of s){const i=B32.indexOf(c);if(i<0)return null;val=(val<<5)|i;bits+=5;if(bits>=8){bits-=8;out.push((val>>bits)&255);val&=(1<<bits)-1}}return new Uint8Array(out)};
+let pubKey=null;
+// Returns {code,end} (end = midnight Malaysia time after the expiry day) for a correctly signed code, else null.
+const verify=async input=>{let u=String(input||'').toUpperCase().replace(/\s+/g,'');const i=u.lastIndexOf('UNLOCK-');if(i>=0)u=u.slice(i+7);
+  const m=u.match(/[A-Z2-7]{100,}/);if(!m)return null;
+  const b=b32d(m[0]);if(!b||b.length!==70||b[0]!==1)return null;
+  try{pubKey??=await crypto.subtle.importKey('raw',Uint8Array.from(atob(UNLOCK_PUB),c=>c.charCodeAt(0)),{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+    if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pubKey,b.slice(6),b.slice(0,6)))return null}catch(e){return null}
+  return {code:m[0],end:D0+(((b[1]<<8)|b[2])+1)*DAY-8*36e5}};
+let UNL=null,want=null,BL=null;
+const live=()=>!!UNL&&Date.now()<UNL.end;
+const isOpen=L=>!PAYWALL||FREE_LANGS.includes(L)||live();
+const fmtD=(ms,L)=>{try{return new Date(ms-1).toLocaleDateString(I18N[L]._loc,{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kuala_Lumpur'})}catch(e){return new Date(ms-8*36e5).toISOString().slice(0,10)}};
+const langOpts=()=>{for(const o of $('lang').options)o.textContent=I18N[o.value]._n+(isOpen(o.value)?'':` (${LANG_PRICE})`)};
+const setAttrsL=(el,L)=>{el.lang=I18N[L]._html;el.dir=I18N[L]._dir||'ltr';const f=FONTS[L];if(f){loadFont(f);el.style.fontFamily=`"Hanken Grotesk","${f}",system-ui,sans-serif`}else el.style.fontFamily=''};
+function pwState(){if(!PAYWALL)return;langOpts();
+  $('pwu').hidden=!live();if(live())$('pwu').textContent=t('pw_until',{d:fmtD(UNL.end,LANG)});
+  if(BL){const p=$('pwb');setAttrsL(p,BL);p.hidden=false;
+    $('pwbt').textContent=UNL&&!live()?tt(BL,'pw_ended',{d:fmtD(UNL.end,BL),p:LANG_PRICE}):tt(BL,'pw_offer',{p:LANG_PRICE,n:LANG_DAYS});
+    $('pwbb').textContent=tt(BL,'pw_go');$('pwbx').textContent=tt(BL,'pw_close')}else $('pwb').hidden=true}
+const pwMsg=(k,v,bad)=>{$('pwmsg').textContent=k?tt(want,k,v):'';$('pwmsg').className=bad?'bad':''};
+const openPw=L=>{want=L;try{localStorage.setItem('klrail-want',L)}catch(e){}const T=(k,v)=>tt(L,k,v),d=$('pw');setAttrsL(d,L);
+  $('pwh').textContent=T('pw_h');$('pwp').textContent=T('pw_p',{p:LANG_PRICE,n:LANG_DAYS});
+  $('pwq').hidden=!PAY_QR;if(PAY_QR)$('pwimg').src=PAY_QR;$('pwamt').textContent=LANG_PRICE;
+  $('pws1').textContent=T('pw_s1',{p:LANG_PRICE});$('pws2').textContent=T('pw_s2');$('pws3').textContent=T('pw_s3',{n:LANG_DAYS});
+  $('pwwa').textContent=T('pw_wa');
+  $('pwwa').href=`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(`KL Rail: ${LANG_PRICE} paid to unlock languages (${I18N[L]._n}). Receipt attached. / Resit dilampirkan.`)}`;
+  $('pwcl').textContent=T('pw_code');$('pwin').placeholder=T('pw_ph');$('pwgo').textContent=T('pw_go');$('pwx').setAttribute('aria-label',T('pw_close'));
+  pwMsg();if(!d.open)d.showModal()};
+const useLang=L=>{LANG=L;$('lang').value=L;try{localStorage.setItem('klrail-lang',L)}catch(e){}if(BL&&isOpen(BL))BL=null;applyLang()};
+const gotCode=r=>{UNL=r;try{localStorage.setItem('klrail-unlock',r.code)}catch(e){}};
+// Try a code (pasted, or from an #unlock- link). Returns true when it unlocked.
+const tryCode=async(input,L)=>{const r=await verify(input);want=L;
+  if(!r){openPw(L);pwMsg('pw_bad',{},true);return false}
+  if(Date.now()>=r.end){openPw(L);pwMsg('pw_exp',{d:fmtD(r.end,L)},true);return false}
+  if(!live()||r.end>UNL.end)gotCode(r);
+  if($('pw').open)$('pw').close();useLang(L);return true};
+$('pwf').addEventListener('submit',e=>{e.preventDefault();tryCode($('pwin').value,want)});
+$('pw').addEventListener('click',e=>{if(e.target===$('pw'))$('pw').close()});
+$('pwbb').addEventListener('click',()=>openPw(BL));
+$('pwbx').addEventListener('click',()=>{BL=null;pwState()});
+const unlockHash=async()=>{const h=location.hash.match(/^#unlock-(.+)/);if(!h)return false;
+  history.replaceState(null,'',location.pathname+location.search+'#planner');show();
+  let L=null;try{L=localStorage.getItem('klrail-want')}catch(e){}
+  if(!I18N[L]||FREE_LANGS.includes(L))L=FREE_LANGS.includes(LANG)&&BL?BL:LANG;
+  await tryCode(decodeURIComponent(h[1]),L);return true};
+addEventListener('hashchange',()=>{if(PAYWALL)unlockHash()});
+
 $('lang').innerHTML=Object.entries(I18N).map(([k,v])=>`<option value="${k}">${esc(v._n)}</option>`).join('');
-{let l=null;try{l=localStorage.getItem('klrail-lang')}catch(e){}
-  if(!I18N[l]){const n=(navigator.language||'en').toLowerCase();const b=n.split('-')[0];l=/^zh-(hk|mo)|^yue/.test(n)?'yue':b==='zh'?'zh':b==='tl'?'fil':b==='in'?'id':I18N[b]?b:'en'}
-  LANG=l;$('lang').value=l}
-$('lang').addEventListener('change',()=>{LANG=$('lang').value;try{localStorage.setItem('klrail-lang',LANG)}catch(e){}applyLang()});
+$('lang').addEventListener('change',()=>{const L=$('lang').value;if(!isOpen(L)){$('lang').value=LANG;openPw(L);return}useLang(L)});
 let saved=null;try{saved=JSON.parse(localStorage.getItem('klrail'))}catch(e){}
 $('from').value=saved?.f||'Gombak';$('to').value=saved?.t||'KLIA Terminal 1';$('my50').checked=!!saved?.my50;
-show();applyLang();
+(async()=>{
+  let l=null;try{l=localStorage.getItem('klrail-lang')}catch(e){}
+  if(!I18N[l]){const n=(navigator.language||'en').toLowerCase();const b=n.split('-')[0];l=/^zh-(hk|mo)|^yue/.test(n)?'yue':b==='zh'?'zh':b==='tl'?'fil':b==='in'?'id':I18N[b]?b:'en'}
+  if(PAYWALL){let c=null;try{c=localStorage.getItem('klrail-unlock')}catch(e){}if(c)UNL=await verify(c);
+    if(!isOpen(l)){BL=l;l='en'}}
+  LANG=l;$('lang').value=l;
+  show();applyLang();
+  if(PAYWALL)unlockHash();
+})();
 }
 </script>
 </body>

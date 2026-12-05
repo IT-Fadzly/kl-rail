@@ -21,7 +21,11 @@ The page has three tabs:
 
 ## Languages
 
-Choose from the menu at the top: English, Bahasa Melayu, 中文 (华语, Simplified Chinese), 廣東話 (Cantonese, Traditional Chinese) and தமிழ் (Tamil). The app starts in the phone's language when it is one of these and remembers the choice. Station and line names stay as officially signed. All text lives in the `I18N` table in `index.html`; every language has the same keys.
+Choose from the menu at the top. 16 languages: English, Bahasa Melayu, 中文 (华语), 廣東話 (Cantonese), தமிழ், Bahasa Indonesia, বাংলা (Bengali), ไทย (Thai), Filipino, Tiếng Việt, 日本語, العربية (Arabic, right to left), Русский, Français, ខ្មែរ (Khmer) and ລາວ (Lao).
+
+The app starts in the phone's language when it is one of these and remembers the choice. Station and line names stay as officially signed. Fonts for Bengali, Thai, Khmer, Lao, Arabic and Tamil load from Google Fonts only when that language is chosen.
+
+All text lives in `i18n.js`. Every language must have the same keys as `en`, with the same `{placeholders}` and HTML tags. The translations have not yet been reviewed by native speakers.
 
 ## On your phone
 

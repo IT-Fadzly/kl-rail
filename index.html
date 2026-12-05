@@ -110,6 +110,17 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tip p{margin:0;max-width:60ch}
 .pay{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 20px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:800;text-decoration:none;white-space:nowrap}
 .pay:hover{opacity:.9}
+.pay[aria-disabled=true]{opacity:.4;pointer-events:none}
+.tipf{display:grid;gap:10px;justify-items:start}
+.amts{display:flex;flex-wrap:wrap;gap:8px}
+.amt{min-height:48px;min-width:72px;padding:8px 14px;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;font-weight:800;font-size:17px;white-space:nowrap}
+.amt:hover{border-color:var(--mute)}
+.amt[aria-pressed=true]{border:3px solid var(--ink);padding:6.5px 12.5px}
+.own{display:flex;align-items:center;gap:6px;margin:0;min-height:48px;padding:0 12px;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;font-weight:800}
+.own.on{border:3px solid var(--ink);padding:0 10.5px}
+.own input{width:5.5em;border:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;padding:8px 0;outline:none}
+.own:focus-within{outline:3px solid #1964b7;outline-offset:2px}
+.tipf .sm{white-space:normal;margin:0}
 .tl .nm{overflow-wrap:anywhere}
 @media(max-width:600px){.stack td>span{text-align:right}.fld{grid-template-columns:minmax(0,1fr) 46px}.opt .big{font-size:23px}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
@@ -161,15 +172,28 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </div>
 </div></section>
 <section class="band" id="tipband" hidden><div class="wrap tip">
-<div><h2>Enjoying KL Rail?</h2><p>This app is free to use. If it saved you time or money, a small one-time tip of RM 1.85 keeps the routes and fares updated every week.</p></div>
-<a class="pay" id="pay" href="#" rel="noopener">Support this app · RM 1.85</a>
+<div><h2>Enjoying KL Rail?</h2><p>This app is free to use. If it saved you time or money, a tip of any amount keeps the routes and fares updated every week.</p></div>
+<form class="tipf" id="tipf" novalidate>
+<div class="amts" role="radiogroup" aria-label="Tip amount">
+<button type="button" class="amt" data-v="1" aria-pressed="false">RM 1</button>
+<button type="button" class="amt" data-v="5" aria-pressed="true">RM 5</button>
+<button type="button" class="amt" data-v="10" aria-pressed="false">RM 10</button>
+<label class="own" for="tipown"><span>RM</span><input type="text" id="tipown" inputmode="decimal" placeholder="Other" aria-label="Other amount in RM"></label>
+</div>
+<div class="msg" id="tipmsg" role="status"></div>
+<a class="pay" id="pay" href="#" rel="noopener">Tip RM 5.00</a>
+<p class="sm" id="tipnote" hidden></p>
+</form>
 </div></section>
 <footer class="band foot"><div class="wrap">Station lists follow the Klang Valley Integrated Transit Map. Fare and time figures are modelled estimates, not official prices. Routes and fares last checked against official sources: <strong id="chk"></strong>.</div></footer>
 
 <script>
 {
 // Payment page for tips (ToyyibPay, Billplz, Stripe Payment Link, etc.). Leave empty to hide the tip section.
+// If your provider accepts the amount in the link, put {amount} where it goes (e.g. ...?amount={amount}, as 5.00);
+// otherwise the page tells the user which amount to enter on the payment page.
 const PAY_URL='';
+const TIP_MIN=1,TIP_MAX=500;
 // Updated by the weekly data check (YYYY-MM-DD).
 const DATA_CHECKED='2026-12-05';
 const LINES=[
@@ -377,7 +401,21 @@ let nextTo=false;
 $('lines').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;$(nextTo?'to':'from').value=b.dataset.s;nextTo=!nextTo;run();
   window.scrollTo({top:0,behavior:'smooth'})});
 
-if(PAY_URL){$('pay').href=PAY_URL;$('tipband').hidden=false}
+if(PAY_URL){
+  $('tipband').hidden=false;let tip=5;
+  const setTip=()=>{const ok=tip>=TIP_MIN&&tip<=TIP_MAX,a=ok?tip.toFixed(2):'';
+    $('pay').textContent=ok?`Tip RM ${a}`:'Tip';$('pay').setAttribute('aria-disabled',String(!ok));
+    $('pay').href=ok?PAY_URL.replace('{amount}',encodeURIComponent(a)):'#';
+    const note=$('tipnote');note.hidden=!ok||PAY_URL.includes('{amount}');note.textContent=`Enter RM ${a} on the payment page.`};
+  const pick=b=>{document.querySelectorAll('.amt').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('tipown').closest('.own').classList.toggle('on',!b)};
+  $('tipf').addEventListener('click',e=>{const b=e.target.closest('.amt');if(!b)return;pick(b);$('tipown').value='';$('tipmsg').textContent='';tip=+b.dataset.v;setTip()});
+  $('tipown').addEventListener('input',()=>{const v=$('tipown').value.replace(',','.').trim();pick(null);
+    if(!v){$('tipmsg').textContent='';tip=0;setTip();return}
+    const n=/^\d+(\.\d{1,2})?$/.test(v)?+v:NaN;tip=n;
+    $('tipmsg').textContent=isNaN(n)?'Enter an amount like 3 or 2.50.':n<TIP_MIN?`The smallest tip is RM ${TIP_MIN}.`:n>TIP_MAX?`The largest tip is RM ${TIP_MAX}.`:'';setTip()});
+  $('tipf').addEventListener('submit',e=>e.preventDefault());
+  setTip();
+}
 {const [y,m,d]=DATA_CHECKED.split('-').map(Number);$('chk').textContent=new Date(y,m-1,d).toLocaleDateString('en-MY',{day:'numeric',month:'long',year:'numeric'})}
 let saved=null;try{saved=JSON.parse(localStorage.getItem('klrail'))}catch(e){}
 $('from').value=saved?.f||'Gombak';$('to').value=saved?.t||'KLIA Terminal 1';$('my50').checked=!!saved?.my50;

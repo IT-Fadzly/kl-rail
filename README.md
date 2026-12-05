@@ -21,7 +21,9 @@ The page works at any width, and you can add it to your home screen (Android: br
 
 ## Support (tip)
 
-The app is free. To show the optional RM 1.85 tip button, set `PAY_URL` near the top of the script in `index.html` to your payment page (ToyyibPay, Billplz, Stripe Payment Link, etc.). While it is empty, the tip section stays hidden.
+The app is free. Users can tip RM 1, RM 5, RM 10 or any other amount (RM 1 to RM 500).
+
+To switch it on, set `PAY_URL` near the top of the script in `index.html` to your payment page (ToyyibPay, Billplz, Stripe Payment Link, etc.). If your provider accepts the amount in the link, put `{amount}` where it goes (it is filled in as e.g. `5.00`). If not, the page tells the user which amount to enter. While `PAY_URL` is empty, the tip section stays hidden.
 
 ## Weekly data check
 

@@ -120,7 +120,16 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .own.on{border:3px solid var(--ink);padding:0 10.5px}
 .own input{width:5.5em;border:0;background:transparent;color:var(--ink);font:inherit;font-size:17px;padding:8px 0;outline:none}
 .own:focus-within{outline:3px solid #1964b7;outline-offset:2px}
+.own input:focus{outline:none}
+[hidden]{display:none!important}
 .tipf .sm{white-space:normal;margin:0}
+.qr{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.qr img{width:220px;height:220px;max-width:100%;object-fit:contain;background:#fff;border-radius:10px;padding:8px}
+.qrt{flex:1 1 240px;display:grid;gap:8px}
+.qrt p{margin:0}
+.qra{font-size:34px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.qrt ol{margin:0;padding-left:20px;white-space:normal}
+.qrt a{color:var(--ink);font-weight:600}
 .tl .nm{overflow-wrap:anywhere}
 @media(max-width:600px){.stack td>span{text-align:right}.fld{grid-template-columns:minmax(0,1fr) 46px}.opt .big{font-size:23px}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
@@ -181,7 +190,16 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <label class="own" for="tipown"><span>RM</span><input type="text" id="tipown" inputmode="decimal" placeholder="Other" aria-label="Other amount in RM"></label>
 </div>
 <div class="msg" id="tipmsg" role="status"></div>
-<a class="pay" id="pay" href="#" rel="noopener">Tip RM 5.00</a>
+<div class="qr" id="qrbox" hidden>
+<img id="qrimg" alt="DuitNow QR for tips, scan with Touch 'n Go eWallet or any Malaysian banking app" width="220" height="220">
+<div class="qrt">
+<div class="qra" id="qramt">RM 5.00</div>
+<p><strong>Scan with Touch 'n Go eWallet</strong> or any banking app that reads DuitNow QR, then enter the amount above.</p>
+<ol class="sm"><li>On this phone: press and hold the QR and save the image.</li><li>In Touch 'n Go eWallet, tap Scan, then pick the saved image from your photos.</li><li>Enter the amount and pay.</li></ol>
+<a class="sm" id="qrsave" download="kl-rail-tip-qr.png">Save QR image</a>
+</div>
+</div>
+<a class="pay" id="pay" href="#" rel="noopener" hidden>Tip RM 5.00</a>
 <p class="sm" id="tipnote" hidden></p>
 </form>
 </div></section>
@@ -193,6 +211,8 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 // If your provider accepts the amount in the link, put {amount} where it goes (e.g. ...?amount={amount}, as 5.00);
 // otherwise the page tells the user which amount to enter on the payment page.
 const PAY_URL='';
+// DuitNow QR image for Touch 'n Go eWallet / bank apps (a file in this folder, e.g. 'tip-qr.png'). Leave empty to hide.
+const PAY_QR='';
 const TIP_MIN=1,TIP_MAX=500;
 // Updated by the weekly data check (YYYY-MM-DD).
 const DATA_CHECKED='2026-12-05';
@@ -401,12 +421,15 @@ let nextTo=false;
 $('lines').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;$(nextTo?'to':'from').value=b.dataset.s;nextTo=!nextTo;run();
   window.scrollTo({top:0,behavior:'smooth'})});
 
-if(PAY_URL){
+if(PAY_URL||PAY_QR){
   $('tipband').hidden=false;let tip=5;
+  if(PAY_QR){$('qrbox').hidden=false;$('qrimg').src=PAY_QR;$('qrsave').href=PAY_QR}
+  if(PAY_URL){$('pay').hidden=false;if(PAY_QR)$('pay').textContent='Or pay online'}
   const setTip=()=>{const ok=tip>=TIP_MIN&&tip<=TIP_MAX,a=ok?tip.toFixed(2):'';
-    $('pay').textContent=ok?`Tip RM ${a}`:'Tip';$('pay').setAttribute('aria-disabled',String(!ok));
+    $('qramt').textContent=ok?`RM ${a}`:'RM –';
+    $('pay').textContent=ok?(PAY_QR?`Or pay RM ${a} online`:`Tip RM ${a}`):'Tip';$('pay').setAttribute('aria-disabled',String(!ok));
     $('pay').href=ok?PAY_URL.replace('{amount}',encodeURIComponent(a)):'#';
-    const note=$('tipnote');note.hidden=!ok||PAY_URL.includes('{amount}');note.textContent=`Enter RM ${a} on the payment page.`};
+    const note=$('tipnote');note.hidden=!ok||!PAY_URL||PAY_URL.includes('{amount}');note.textContent=`Enter RM ${a} on the payment page.`};
   const pick=b=>{document.querySelectorAll('.amt').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('tipown').closest('.own').classList.toggle('on',!b)};
   $('tipf').addEventListener('click',e=>{const b=e.target.closest('.amt');if(!b)return;pick(b);$('tipown').value='';$('tipmsg').textContent='';tip=+b.dataset.v;setTip()});
   $('tipown').addEventListener('input',()=>{const v=$('tipown').value.replace(',','.').trim();pick(null);

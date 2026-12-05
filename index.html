@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KL Rail Route Finder</title>
+<meta name="theme-color" content="#d50032">
+<meta name="description" content="Fastest, fewest-change and cheapest routes on KL and Selangor LRT, MRT, Monorail, KTM and ERL, with estimated fares.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KL Rail">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -98,6 +106,12 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .notes{columns:2 340px;column-gap:32px;font-size:15px}
 .notes p{break-inside:avoid}
 .foot{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+.tip{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+.tip p{margin:0;max-width:60ch}
+.pay{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 20px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:800;text-decoration:none;white-space:nowrap}
+.pay:hover{opacity:.9}
+.tl .nm{overflow-wrap:anywhere}
+@media(max-width:600px){.stack td>span{text-align:right}.fld{grid-template-columns:minmax(0,1fr) 46px}.opt .big{font-size:23px}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
 @media(prefers-reduced-motion:no-preference){.tl{animation:in .3s ease}@keyframes in{from{opacity:.4}}}
 </style>
@@ -146,10 +160,18 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <p><strong>Not covered</strong>: BRT Sunway, the LRT Shah Alam line, feeder buses. All fares and times are estimates for planning: check the Rapid KL, KTMB or KLIA Ekspres fare tables before you rely on an exact figure.</p>
 </div>
 </div></section>
-<footer class="band foot"><div class="wrap">Station lists follow the Klang Valley Integrated Transit Map. Fare and time figures are modelled estimates, not official prices.</div></footer>
+<section class="band" id="tipband" hidden><div class="wrap tip">
+<div><h2>Enjoying KL Rail?</h2><p>This app is free to use. If it saved you time or money, a small one-time tip of RM 1.85 keeps the routes and fares updated every week.</p></div>
+<a class="pay" id="pay" href="#" rel="noopener">Support this app · RM 1.85</a>
+</div></section>
+<footer class="band foot"><div class="wrap">Station lists follow the Klang Valley Integrated Transit Map. Fare and time figures are modelled estimates, not official prices. Routes and fares last checked against official sources: <strong id="chk"></strong>.</div></footer>
 
 <script>
 {
+// Payment page for tips (ToyyibPay, Billplz, Stripe Payment Link, etc.). Leave empty to hide the tip section.
+const PAY_URL='';
+// Updated by the weekly data check (YYYY-MM-DD).
+const DATA_CHECKED='2026-12-05';
 const LINES=[
 {id:'KJ',n:'LRT Kelana Jaya',c:'#d50032',sys:'rapid',sp:.8,hw:4,km:1.27,st:["Gombak","Taman Melati","Wangsa Maju","Sri Rampai","Setiawangsa","Jelatek","Dato' Keramat","Damai","Ampang Park","KLCC","Kampung Baru","Dang Wangi","Masjid Jamek","Pasar Seni","KL Sentral","Bangsar","Abdullah Hukum","Kerinchi","Universiti","Taman Jaya","Asia Jaya","Taman Paramount","Taman Bahagia","Kelana Jaya","Lembah Subang","Ara Damansara","Glenmarie","Subang Jaya","SS 15","SS 18","USJ 7","Taipan","Wawasan","USJ 21","Alam Megah","Subang Alam","Putra Heights"]},
 {id:'AG',n:'LRT Ampang',c:'#e57200',sys:'rapid',sp:.65,hw:5,km:1.2,st:["Sentul Timur","Sentul","Titiwangsa","PWTC","Sultan Ismail","Bandaraya","Masjid Jamek","Plaza Rakyat","Hang Tuah","Pudu","Chan Sow Lin","Miharja","Maluri","Pandan Jaya","Pandan Indah","Cempaka","Cahaya","Ampang"]},
@@ -345,8 +367,8 @@ for(const x of XE){if(x.walk===0)continue;const k=x.a.s<=x.b.s?x.a.s+'§'+x.b.s:
 const lineSet=s=>[...new Set(byName.get(s).map(id=>N.get(id).l))];
 const rows=[...IX.values()].sort((p,q)=>p.a.localeCompare(q.a)||p.walk-q.walk);
 $('ix').tBodies[0].innerHTML=rows.map(g=>{const same=g.a===g.b;const side=same?[...g.la,...g.lb].filter((v,i,a)=>a.indexOf(v)===i):[...g.la];
-  return `<tr><td><strong>${esc(g.a)}</strong></td><td>${(same?side:[...g.la]).map(badge).join(' ')}</td><td>${same?'Same station':esc(g.b)+' '+[...g.lb].map(badge).join(' ')}</td>
-  <td>${g.paid?'<span class="pd">Paid link</span>':'<span class="np">Walk outside</span>'}</td><td class="n">${g.walk} min</td></tr>`}).join('');
+  return `<tr><td data-l="Station"><strong>${esc(g.a)}</strong></td><td data-l="Lines"><span>${(same?side:[...g.la]).map(badge).join(' ')}</span></td><td data-l="Connects to"><span>${same?'Same station':esc(g.b)+' '+[...g.lb].map(badge).join(' ')}</span></td>
+  <td data-l="Connection">${g.paid?'<span class="pd">Paid link</span>':'<span class="np">Walk outside</span>'}</td><td class="n" data-l="Walk">${g.walk} min</td></tr>`}).join('');
 
 const IXN=new Set();XE.forEach(x=>{IXN.add(x.a.s);IXN.add(x.b.s)});
 $('lines').innerHTML=LINES.map(l=>`<div class="ln" style="--c:${l.c}"><h3>${badge(l.id)} ${esc(l.n)}</h3><div class="dt">${l.st.length} stations · ${esc(l.st[0])} to ${esc(l.st.at(-1))} · every ~${l.hw} min</div>
@@ -355,6 +377,8 @@ let nextTo=false;
 $('lines').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;$(nextTo?'to':'from').value=b.dataset.s;nextTo=!nextTo;run();
   window.scrollTo({top:0,behavior:'smooth'})});
 
+if(PAY_URL){$('pay').href=PAY_URL;$('tipband').hidden=false}
+{const [y,m,d]=DATA_CHECKED.split('-').map(Number);$('chk').textContent=new Date(y,m-1,d).toLocaleDateString('en-MY',{day:'numeric',month:'long',year:'numeric'})}
 let saved=null;try{saved=JSON.parse(localStorage.getItem('klrail'))}catch(e){}
 $('from').value=saved?.f||'Gombak';$('to').value=saved?.t||'KLIA Terminal 1';$('my50').checked=!!saved?.my50;
 run();

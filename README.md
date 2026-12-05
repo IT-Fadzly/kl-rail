@@ -15,6 +15,18 @@ It also lists every interchange (paid link or walk outside the gates) and all st
 - Live site: https://it-fadzly.github.io/kl-rail/ (GitHub Pages, from `main`)
 - Or open `index.html` in a browser. There is no build step and nothing to install.
 
+## On your phone
+
+The page works at any width, and you can add it to your home screen (Android: browser menu, then Install app or Add to Home screen; iPhone: Share, then Add to Home Screen). It opens full screen like an app.
+
+## Support (tip)
+
+The app is free. To show the optional RM 1.85 tip button, set `PAY_URL` near the top of the script in `index.html` to your payment page (ToyyibPay, Billplz, Stripe Payment Link, etc.). While it is empty, the tip section stays hidden.
+
+## Weekly data check
+
+A scheduled task checks official Rapid KL, KTMB and ERL sources every week for new stations, line changes and fare changes. It updates the data in `index.html` and `DATA_CHECKED`, which the page shows in its footer.
+
 ## Caveats
 
 Fares and times are modelled estimates, not official prices. Rapid KL and KTM fares are based on distance, and ERL airport fares are approximate. A few interchanges are assumed to need tapping out. Check the Rapid KL, KTMB and KLIA Ekspres fare tables before relying on an exact figure. The LRT Shah Alam line, BRT Sunway and buses are not included.

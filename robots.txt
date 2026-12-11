@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /kl-rail/admin.html
+Sitemap: https://it-fadzly.github.io/kl-rail/sitemap.xml
